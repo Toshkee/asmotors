@@ -1,7 +1,13 @@
 // Car types and display helpers. The cars themselves live in the database (lib/db.ts).
 
-export type Fuel = "Diesel" | "Petrol" | "Hybrid" | "Electric";
-export type Body = "SUV" | "Sedan" | "Estate" | "Hatchback" | "Crossover" | "Coupe" | "Convertible" | "Van";
+// The choices for each field (also used by the admin form and its checks)
+export const FUELS = ["Petrol", "Diesel", "Hybrid", "Electric"] as const;
+export const BODIES = ["SUV", "Sedan", "Estate", "Hatchback", "Crossover", "Coupe", "Convertible", "Van"] as const;
+export const TRANSMISSIONS = ["Automatic", "Manual"] as const;
+export const DRIVETRAINS = ["AWD", "RWD", "FWD"] as const;
+
+export type Fuel = (typeof FUELS)[number];
+export type Body = (typeof BODIES)[number];
 
 export type Photo = {
   /** Site URL of the 1080px original, e.g. /p/cars/<slug>/00.webp */
@@ -21,8 +27,8 @@ export type Car = {
   hp: number;
   engine: string;
   fuel: Fuel;
-  transmission: "Automatic" | "Manual";
-  drivetrain: "AWD" | "FWD" | "RWD";
+  transmission: (typeof TRANSMISSIONS)[number];
+  drivetrain: (typeof DRIVETRAINS)[number];
   body: Body;
   color: string;
   /** In display order, cover first */

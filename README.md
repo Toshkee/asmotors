@@ -26,6 +26,8 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
   table). 5 wrong tries per 5 minutes per IP, counted in D1 (`login_attempts`). Every admin
   page and action starts with `requireAdmin()`. Changing `ADMIN_PASSWORD` or `AUTH_SECRET`
   logs every device out. On Cloudflare: `npx wrangler secret put ADMIN_PASSWORD`.
+  The admin lists every car; tapping one opens an edit form (price, sold, details) or deletes
+  it with its photos (`app/admin/`, writes in `lib/admin-cars.ts`, checked on the server).
 - Locally everything runs on your Mac (`.wrangler/state`).
 - **Test link**: https://asmotors.tosiicp.workers.dev (`npm run deploy`). The live database
   and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
