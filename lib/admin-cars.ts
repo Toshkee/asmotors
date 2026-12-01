@@ -1,5 +1,6 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { Problem } from "./admin-i18n";
 import { BODIES, DRIVETRAINS, FUELS, TRANSMISSIONS } from "./cars";
 
 /**
@@ -27,7 +28,7 @@ export type CarFields = {
 /** A photo as the form sends it: its storage key (1080px original) and tiny preview */
 export type PhotoInput = { key: string; blur: string | null };
 
-export type FieldErrors = Partial<Record<keyof CarFields | "photos", string>>;
+export type FieldErrors = Partial<Record<keyof CarFields | "photos", Problem>>;
 
 const SLUG = /^[a-z0-9-]+$/;
 /** The first 34 cars' photos, and photos added in the admin */
@@ -49,29 +50,29 @@ export function parseCarForm(
   form: FormData,
 ): { data: CarFields; photos: PhotoInput[] } | { errors: FieldErrors } {
   const errors: FieldErrors = {};
-  const text = (name: keyof CarFields, label: string, max: number, required = true) => {
+  const text = (name: keyof CarFields, max: number, required = true) => {
     const v = String(form.get(name) ?? "").trim().replace(/\s+/g, " ");
-    if (required && !v) errors[name] = `Enter the ${label}.`;
-    else if (v.length > max) errors[name] = `Keep it under ${max} characters.`;
+    if (required && !v) errors[name] = { c: "required" };
+    else if (v.length > max) errors[name] = { c: "tooLong", max };
     return v;
   };
-  const number = (name: keyof CarFields, label: string, min: number, max: number, optional = false) => {
+  const number = (name: keyof CarFields, min: number, max: number, optional = false) => {
     const raw = String(form.get(name) ?? "").trim();
     if (!raw) {
-      if (!optional) errors[name] = `Enter the ${label}.`;
+      if (!optional) errors[name] = { c: "required" };
       return null;
     }
     const digits = raw.replace(/[\s.,'€]/g, "");
     const n = Number(digits);
     if (!/^\d+$/.test(digits) || n < min || n > max) {
-      errors[name] = `Enter a number between ${min.toLocaleString("de-DE")} and ${max.toLocaleString("de-DE")}.`;
+      errors[name] = { c: "range", min, max };
       return null;
     }
     return n;
   };
   const choice = (name: keyof CarFields, options: readonly string[]) => {
     const v = String(form.get(name) ?? "");
-    if (!options.includes(v)) errors[name] = "Pick one.";
+    if (!options.includes(v)) errors[name] = { c: "pick" };
     return v;
   };
 
@@ -86,25 +87,25 @@ export function parseCarForm(
     });
     if (new Set(photos.map((p) => p.key)).size !== photos.length) throw new Error();
   } catch {
-    errors.photos = "Something went wrong with the photos. Reload the page and try again.";
+    errors.photos = { c: "photosBroken" };
   }
-  if (!errors.photos && !photos.length) errors.photos = "Add at least one photo.";
+  if (!errors.photos && !photos.length) errors.photos = { c: "noPhotos" };
 
   const thisYear = new Date().getFullYear();
   const data: CarFields = {
-    make: text("make", "make", 40),
-    model: text("model", "model", 60),
-    trim: text("trim", "version", 80, false),
-    year: number("year", "year", 1950, thisYear + 1) ?? 0,
-    km: number("km", "km", 0, 2_000_000, true),
-    hp: number("hp", "horsepower", 1, 2_000) ?? 0,
-    engine: text("engine", "engine", 40),
+    make: text("make", 40),
+    model: text("model", 60),
+    trim: text("trim", 80, false),
+    year: number("year", 1950, thisYear + 1) ?? 0,
+    km: number("km", 0, 2_000_000, true),
+    hp: number("hp", 1, 2_000) ?? 0,
+    engine: text("engine", 40),
     fuel: choice("fuel", FUELS),
     transmission: choice("transmission", TRANSMISSIONS),
     drivetrain: choice("drivetrain", DRIVETRAINS),
     body: choice("body", BODIES),
-    color: text("color", "colour", 40),
-    price: number("price", "price", 1, 100_000_000, true),
+    color: text("color", 40),
+    price: number("price", 1, 100_000_000, true),
     sold: form.get("sold") === "on",
   };
   return Object.keys(errors).length ? { errors } : { data, photos };
@@ -201,13 +202,13 @@ const carValues = (c: CarFields) =>
   [c.make, c.model, c.trim, c.year, c.km, c.hp, c.engine, c.fuel, c.transmission, c.drivetrain, c.body, c.color,
     c.price, c.sold ? 1 : 0] as const;
 
-export type WriteResult = { ok: true; slug: string } | { ok: false; error: string };
+export type WriteResult = { ok: true; slug: string } | { ok: false; error: "gone" | "photosMissing" };
 
 /** Saves the details and the photo list (order = display order, first = cover) */
 export async function updateCar(slug: string, c: CarFields, photos: PhotoInput[]): Promise<WriteResult> {
-  if (!SLUG.test(slug)) return { ok: false, error: "This car no longer exists." };
+  if (!SLUG.test(slug)) return { ok: false, error: "gone" };
   const check = await checkPhotos(slug, photos);
-  if (!check.ok) return { ok: false, error: "Some photos couldn't be found. Reload the page and try again." };
+  if (!check.ok) return { ok: false, error: "photosMissing" };
   const env = await cf();
   const [res] = await env.DB.batch([
     env.DB.prepare(
@@ -217,7 +218,7 @@ export async function updateCar(slug: string, c: CarFields, photos: PhotoInput[]
     ).bind(...carValues(c), slug),
     ...photoRows(env, slug, photos),
   ]);
-  if (res.meta.changes !== 1) return { ok: false, error: "This car no longer exists." };
+  if (res.meta.changes !== 1) return { ok: false, error: "gone" };
   await deletePhotoFiles(check.removed).catch(() => {}); // a leftover file would be harmless
   return { ok: true, slug };
 }
@@ -248,7 +249,7 @@ async function newSlug(c: CarFields) {
 /** Adds a new car (listed today, so it shows first) with its photos */
 export async function createCar(c: CarFields, photos: PhotoInput[]): Promise<WriteResult> {
   const check = await checkPhotos(null, photos);
-  if (!check.ok) return { ok: false, error: "Some photos couldn't be found. Remove them and add them again." };
+  if (!check.ok) return { ok: false, error: "photosMissing" };
   const env = await cf();
   const slug = await newSlug(c);
   const today = new Date().toISOString().slice(0, 10);

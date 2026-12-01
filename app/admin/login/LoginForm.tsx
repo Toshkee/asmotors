@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { login } from "../actions";
+import type { Texts } from "@/lib/admin-i18n";
 
-export function LoginForm() {
+export function LoginForm({ t }: { t: Texts }) {
   const [state, action, pending] = useActionState(login, {});
   const [show, setShow] = useState(false);
 
@@ -13,14 +14,14 @@ export function LoginForm() {
       <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
       <div className="relative">
         <label htmlFor="password" className="sr-only">
-          Password
+          {t.password}
         </label>
         <input
           id="password"
           name="password"
           type={show ? "text" : "password"}
           autoComplete="current-password"
-          placeholder="Password"
+          placeholder={t.password}
           required
           autoFocus
           aria-invalid={state.error ? true : undefined}
@@ -33,7 +34,7 @@ export function LoginForm() {
           className="absolute inset-y-0 right-0 px-4 text-sm text-mute"
           aria-pressed={show}
         >
-          {show ? "Hide" : "Show"}
+          {show ? t.hide : t.show}
         </button>
       </div>
       {state.error && (
@@ -46,7 +47,7 @@ export function LoginForm() {
         disabled={pending}
         className="h-12 w-full rounded-xl bg-brand font-medium transition active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? "Checking…" : "Log in"}
+        {pending ? t.checking : t.logIn}
       </button>
     </form>
   );

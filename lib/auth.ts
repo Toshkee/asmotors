@@ -72,7 +72,11 @@ export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
 }
 
-export type LoginResult = { error: string } | { ok: true };
+/** What happened, as a code: the login page words it in the admin language */
+export type LoginResult =
+  | { ok: true }
+  | { error: "unavailable" | "tooMany" | "wrongWait" }
+  | { error: "wrong"; left: number };
 
 export async function logIn(attempt: string): Promise<LoginResult> {
   const { env, password, secret } = await secrets();
@@ -87,18 +91,18 @@ export async function logIn(attempt: string): Promise<LoginResult> {
       .first<{ n: number }>();
     recent = row?.n ?? 0;
   } catch {
-    return { error: "Login is unavailable right now. Please try again in a few minutes." };
+    return { error: "unavailable" };
   }
-  if (recent >= MAX_TRIES) return { error: "Too many tries. Wait 5 minutes and try again." };
+  if (recent >= MAX_TRIES) return { error: "tooMany" };
 
   if (!sameBytes(await sha256(attempt), await sha256(password))) {
     try {
       await env.DB.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(ip, Date.now()).run();
     } catch {
-      return { error: "Login is unavailable right now. Please try again in a few minutes." };
+      return { error: "unavailable" };
     }
     const left = MAX_TRIES - recent - 1;
-    return { error: left > 0 ? `Wrong password. ${left} ${left === 1 ? "try" : "tries"} left.` : "Wrong password. Wait 5 minutes and try again." };
+    return left > 0 ? { error: "wrong", left } : { error: "wrongWait" };
   }
 
   await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ?").bind(ip).run().catch(() => {});

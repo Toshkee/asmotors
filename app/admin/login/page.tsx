@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
+import { adminTexts } from "@/lib/admin-lang";
 import { isAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Admin login" };
@@ -8,19 +9,22 @@ export const metadata = { title: "Admin login" };
 export default function LoginPage() {
   return (
     <div className="mx-auto max-w-sm pt-6 lg:pt-12">
-      <h1 className="font-display text-2xl">Log in</h1>
-      <p className="mt-2 text-sm text-mute">Manage the cars on the AS Motors site.</p>
-      <Suspense fallback={<div className="mt-6 h-[136px]" />}>
-        <AlreadyIn>
-          <LoginForm />
-        </AlreadyIn>
+      <Suspense fallback={<div className="h-[220px]" />}>
+        <Login />
       </Suspense>
     </div>
   );
 }
 
-/** Someone who is already logged in goes straight to the admin */
-async function AlreadyIn({ children }: { children: React.ReactNode }) {
+async function Login() {
+  // Someone who is already logged in goes straight to the admin
   if (await isAdmin()) redirect("/admin");
-  return children;
+  const t = await adminTexts();
+  return (
+    <>
+      <h1 className="font-display text-2xl">{t.logIn}</h1>
+      <p className="mt-2 text-sm text-mute">{t.loginIntro}</p>
+      <LoginForm t={t} />
+    </>
+  );
 }

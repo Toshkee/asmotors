@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
-import { type Car, brandsOf, coverOf, formatKm, formatPrice } from "@/lib/cars";
+import { type Texts, fmt } from "@/lib/admin-i18n";
+import { type Car, brandsOf, coverOf } from "@/lib/cars";
 
 type Filter = "all" | "sale" | "sold";
 
 /** Every car, newest first, with search, brand and for-sale / sold filters. Tap a car to edit it. */
-export function AdminCarList({ cars }: { cars: Car[] }) {
+export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [brand, setBrand] = useState<string | null>(null);
@@ -29,9 +30,9 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
   }, [cars, q, filter, brand]);
 
   const tabs: { id: Filter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: ofBrand.length },
-    { id: "sale", label: "For sale", count: ofBrand.length - sold },
-    { id: "sold", label: "Sold", count: sold },
+    { id: "all", label: t.all, count: ofBrand.length },
+    { id: "sale", label: t.forSale, count: ofBrand.length - sold },
+    { id: "sold", label: t.soldPlural, count: sold },
   ];
 
   return (
@@ -42,15 +43,15 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search cars"
-          aria-label="Search cars"
+          placeholder={t.searchCars}
+          aria-label={t.searchCars}
           className="h-11 w-full rounded-xl border border-line bg-panel-2 pr-10 pl-10 text-base outline-none transition placeholder:text-mute focus:border-white/40 [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (
           <button
             type="button"
             onClick={() => setQ("")}
-            aria-label="Clear search"
+            aria-label={t.clearSearch}
             className="absolute inset-y-0 right-0 grid w-10 place-items-center text-mute"
           >
             <CloseIcon width={16} height={16} />
@@ -66,7 +67,7 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
             role="tab"
             aria-selected={filter === t.id}
             onClick={() => setFilter(t.id)}
-            className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition ${
+            className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] whitespace-nowrap transition sm:flex-none sm:px-3.5 sm:text-sm ${
               filter === t.id ? "border-white bg-white text-ink" : "border-line bg-panel text-white/85 hover:border-white/25"
             }`}
           >
@@ -87,7 +88,7 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
               brand === b.make ? "border-brand bg-brand text-white" : "border-line bg-panel text-white/80 hover:border-white/25"
             }`}
           >
-            {b.make ?? "All brands"} <span className={brand === b.make ? "text-white/75" : "text-mute"}>{b.count}</span>
+            {b.make ?? t.allBrands} <span className={brand === b.make ? "text-white/75" : "text-mute"}>{b.count}</span>
           </button>
         ))}
       </div>
@@ -96,20 +97,20 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
         <ul className="mt-4 space-y-2">
           {shown.map((car) => (
             <li key={car.slug}>
-              <CarRow car={car} />
+              <CarRow car={car} t={t} />
             </li>
           ))}
         </ul>
       ) : (
         <p className="mt-6 rounded-2xl border border-line bg-panel px-4 py-8 text-center text-sm text-mute">
-          {q.trim() ? `No cars match “${q.trim()}”.` : filter === "sold" ? `No sold ${brand ?? ""} cars.` : "No cars."}
+          {q.trim() ? fmt(t.noMatch, { q: q.trim() }) : filter === "sold" ? t.noSold : t.noCars}
         </p>
       )}
     </>
   );
 }
 
-function CarRow({ car }: { car: Car }) {
+function CarRow({ car, t }: { car: Car; t: Texts }) {
   const cover = coverOf(car);
   return (
     <Link
@@ -134,13 +135,13 @@ function CarRow({ car }: { car: Car }) {
         </p>
         <p className="truncate text-xs text-mute">{car.trim}</p>
         <p className="mt-1 truncate text-xs text-white/70">
-          {car.year} · {formatKm(car.km)}
+          {car.year} · {car.km === null ? t.kmOnRequest : `${car.km.toLocaleString("de-DE")} km`}
         </p>
       </div>
       <span
         className={`shrink-0 text-right text-sm ${car.sold ? "rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase" : "font-medium"}`}
       >
-        {formatPrice(car, true)}
+        {car.sold ? t.soldTag : car.price ? `€${car.price.toLocaleString("de-DE")}` : t.onRequest}
       </span>
     </Link>
   );

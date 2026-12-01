@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { type SaveState, addCar, removeCar, saveCar } from "./actions";
 import { PhotoManager, usePhotos } from "./PhotoManager";
 import { Sheet } from "@/components/Sheet";
+import { type Texts, fmt } from "@/lib/admin-i18n";
 import { BODIES, DRIVETRAINS, FUELS, TRANSMISSIONS, type Car } from "@/lib/cars";
 
 const num = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString("de-DE"));
@@ -12,7 +13,7 @@ const num = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString
  * Add a car (no `car`) or edit one. Change anything, then Save (one button, always
  * at the bottom of the screen). Leaving with unsaved changes asks first.
  */
-export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; added?: boolean }) {
+export function CarForm({ car, makes, added, t }: { car?: Car; makes: string[]; added?: boolean; t: Texts }) {
   const [action] = useState(() => (car ? saveCar.bind(null, car.slug) : addCar));
   const [state, dispatch, saving] = useActionState<SaveState, FormData>(action, {});
   const [, startTransition] = useTransition();
@@ -50,29 +51,29 @@ export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; add
 
   const label = saving
     ? car
-      ? "Saving…"
-      : "Adding…"
+      ? t.saving
+      : t.adding
     : photos.uploading
-      ? `Uploading photos… ${photos.uploading} left`
+      ? fmt(t.uploading, { n: photos.uploading })
       : !car
-        ? "Add car"
+        ? t.addCarButton
         : dirty
-          ? "Save changes"
+          ? t.saveChanges
           : state.saved
-            ? "Saved ✓"
-            : "No changes yet";
+            ? t.saved
+            : t.noChanges;
 
   return (
     <>
       <form ref={form} onSubmit={submit} onChange={changed} noValidate className="mt-3">
         {added && !dirty && (
           <p role="status" className="mb-4 rounded-2xl border border-line bg-panel px-4 py-3 text-sm">
-            Added to the site ✓ You can keep editing it here.
+            {t.added}
           </p>
         )}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-2xl leading-tight">{car ? `${car.make} ${car.model}` : "Add a car"}</h1>
+            <h1 className="font-display text-2xl leading-tight">{car ? `${car.make} ${car.model}` : t.addACar}</h1>
             {car?.trim && <p className="mt-1 truncate text-sm text-mute">{car.trim}</p>}
           </div>
           {car && (
@@ -81,21 +82,19 @@ export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; add
               target="_blank"
               className="flex h-9 shrink-0 items-center rounded-full border border-line bg-panel px-3.5 text-sm transition hover:border-white/25"
             >
-              View on site
+              {t.viewOnSite}
             </a>
           )}
         </div>
 
-        <PhotoManager photos={photos} error={err.photos} />
+        <PhotoManager photos={photos} error={err.photos} t={t} />
 
         {/* Sold: the most common change, so it's near the top */}
         {car && (
           <label className="mt-6 flex cursor-pointer items-center gap-4 rounded-2xl border border-line bg-panel p-4">
             <span className="min-w-0 flex-1">
-              <span className="block font-medium">Sold</span>
-              <span className="block text-sm text-mute">
-                {sold ? "Shown greyed out with a SOLD stamp, at the end of the list." : "For sale: shown normally on the site."}
-              </span>
+              <span className="block font-medium">{t.sold}</span>
+              <span className="block text-sm text-mute">{sold ? t.soldOn : t.soldOff}</span>
             </span>
             <input
               type="checkbox"
@@ -111,60 +110,60 @@ export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; add
           </label>
         )}
 
-        <Section title="Price">
-          <Field label="Price (EUR)" name="price" error={err.price} hint="Leave empty to show “Price on request”.">
+        <Section title={t.sectionPrice}>
+          <Field label={t.price} name="price" error={err.price} hint={t.priceHint}>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-mute">€</span>
-              <input {...inputProps("price", err.price)} defaultValue={num(car?.price)} inputMode="numeric" placeholder="Price on request" className={`${inputClass} pl-9`} />
+              <input {...inputProps("price", err.price)} defaultValue={num(car?.price)} inputMode="numeric" placeholder={t.pricePlaceholder} className={`${inputClass} pl-9`} />
             </div>
           </Field>
         </Section>
 
-        <Section title="The car">
-          <Field label="Make" name="make" error={err.make}>
+        <Section title={t.sectionCar}>
+          <Field label={t.make} name="make" error={err.make}>
             {/* Suggests the brands already on the site, so the same brand is always spelled the same */}
-            <input {...inputProps("make", err.make)} defaultValue={car?.make} list="makes" autoCapitalize="words" placeholder="e.g. Audi" className={inputClass} />
+            <input {...inputProps("make", err.make)} defaultValue={car?.make} list="makes" autoCapitalize="words" placeholder={`${t.eg} Audi`} className={inputClass} />
             <datalist id="makes">
               {makes.map((m) => (
                 <option key={m} value={m} />
               ))}
             </datalist>
           </Field>
-          <Field label="Model" name="model" error={err.model}>
-            <input {...inputProps("model", err.model)} defaultValue={car?.model} placeholder="e.g. Q5" className={inputClass} />
+          <Field label={t.model} name="model" error={err.model}>
+            <input {...inputProps("model", err.model)} defaultValue={car?.model} placeholder={`${t.eg} Q5`} className={inputClass} />
           </Field>
-          <Field label="Version" name="trim" error={err.trim} hint="Optional, e.g. 40 TDI quattro S line" wide>
+          <Field label={t.version} name="trim" error={err.trim} hint={t.versionHint} wide>
             <input {...inputProps("trim", err.trim)} defaultValue={car?.trim} className={inputClass} />
           </Field>
-          <Field label="Year" name="year" error={err.year}>
+          <Field label={t.year} name="year" error={err.year}>
             <input {...inputProps("year", err.year)} defaultValue={car?.year} inputMode="numeric" maxLength={4} placeholder={String(new Date().getFullYear())} className={inputClass} />
           </Field>
-          <Field label="Horsepower" name="hp" error={err.hp}>
+          <Field label={t.hp} name="hp" error={err.hp}>
             <input {...inputProps("hp", err.hp)} defaultValue={car?.hp} inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="Kilometres" name="km" error={err.km} hint="0 = new. Empty = “km on request”.">
+          <Field label={t.km} name="km" error={err.km} hint={t.kmHint}>
             <input {...inputProps("km", err.km)} defaultValue={num(car?.km)} inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="Colour" name="color" error={err.color} wide>
+          <Field label={t.color} name="color" error={err.color} wide>
             <input {...inputProps("color", err.color)} defaultValue={car?.color} className={inputClass} />
           </Field>
         </Section>
 
-        <Section title="Technical">
-          <Field label="Engine" name="engine" error={err.engine} hint="e.g. 2.0 TDI, 4.0 V8, Electric">
+        <Section title={t.sectionTech}>
+          <Field label={t.engine} name="engine" error={err.engine} hint={t.engineHint}>
             <input {...inputProps("engine", err.engine)} defaultValue={car?.engine} className={inputClass} />
           </Field>
-          <Field label="Fuel" name="fuel" error={err.fuel}>
-            <Select name="fuel" options={FUELS} value={car?.fuel} error={err.fuel} />
+          <Field label={t.fuel} name="fuel" error={err.fuel}>
+            <Select name="fuel" options={FUELS} value={car?.fuel} error={err.fuel} t={t} />
           </Field>
-          <Field label="Gearbox" name="transmission" error={err.transmission}>
-            <Select name="transmission" options={TRANSMISSIONS} value={car?.transmission} error={err.transmission} />
+          <Field label={t.transmission} name="transmission" error={err.transmission}>
+            <Select name="transmission" options={TRANSMISSIONS} value={car?.transmission} error={err.transmission} t={t} />
           </Field>
-          <Field label="Drive" name="drivetrain" error={err.drivetrain}>
-            <Select name="drivetrain" options={DRIVETRAINS} value={car?.drivetrain} error={err.drivetrain} />
+          <Field label={t.drivetrain} name="drivetrain" error={err.drivetrain}>
+            <Select name="drivetrain" options={DRIVETRAINS} value={car?.drivetrain} error={err.drivetrain} t={t} />
           </Field>
-          <Field label="Body" name="body" error={err.body}>
-            <Select name="body" options={BODIES} value={car?.body} error={err.body} />
+          <Field label={t.body} name="body" error={err.body}>
+            <Select name="body" options={BODIES} value={car?.body} error={err.body} t={t} />
           </Field>
         </Section>
 
@@ -174,7 +173,7 @@ export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; add
             onClick={() => setConfirmDelete(true)}
             className="mt-8 h-11 w-full rounded-xl border border-brand/50 text-sm font-medium text-brand transition hover:bg-brand/10"
           >
-            Delete this car
+            {t.deleteCar}
           </button>
         )}
 
@@ -195,12 +194,12 @@ export function CarForm({ car, makes, added }: { car?: Car; makes: string[]; add
         </div>
       </form>
 
-      {car && confirmDelete && <DeleteSheet car={car} onClose={() => setConfirmDelete(false)} />}
+      {car && confirmDelete && <DeleteSheet car={car} t={t} onClose={() => setConfirmDelete(false)} />}
     </>
   );
 }
 
-function DeleteSheet({ car, onClose }: { car: Car; onClose: () => void }) {
+function DeleteSheet({ car, t, onClose }: { car: Car; t: Texts; onClose: () => void }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   const name = `${car.make} ${car.model}`;
@@ -212,7 +211,7 @@ function DeleteSheet({ car, onClose }: { car: Car; onClose: () => void }) {
       footer={
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className="h-12 flex-1 rounded-xl border border-line bg-panel-2 font-medium">
-            Cancel
+            {t.cancel}
           </button>
           <button
             type="button"
@@ -225,20 +224,17 @@ function DeleteSheet({ car, onClose }: { car: Car; onClose: () => void }) {
             }
             className="h-12 flex-1 rounded-xl bg-brand font-medium disabled:opacity-60"
           >
-            {pending ? "Deleting…" : "Delete"}
+            {pending ? t.deleting : t.delete}
           </button>
         </div>
       }
     >
       <div className="px-gutter pt-4 pb-5 lg:p-8">
-        <h2 className="font-display text-xl">Delete this car?</h2>
+        <h2 className="font-display text-xl">{t.deleteTitle}</h2>
         <p className="mt-2 text-sm text-mute">
-          {name} {car.trim} and its {car.photos.length} photos will be removed from the site for good. This can&apos;t be
-          undone.
+          {fmt(t.deleteBody, { name: `${name} ${car.trim}`.trim(), n: car.photos.length })}
         </p>
-        {!car.sold && (
-          <p className="mt-3 text-sm text-white/80">Sold it? You can mark it as sold instead, so it stays on the site.</p>
-        )}
+        {!car.sold && <p className="mt-3 text-sm text-white/80">{t.deleteSoldHint}</p>}
         {error && (
           <p role="alert" className="mt-3 text-sm text-brand">
             {error}
@@ -302,7 +298,19 @@ function Field({
   );
 }
 
-function Select({ name, options, value, error }: { name: string; options: readonly string[]; value?: string; error?: string }) {
+function Select({
+  name,
+  options,
+  value,
+  error,
+  t,
+}: {
+  name: string;
+  options: readonly string[];
+  value?: string;
+  error?: string;
+  t: Texts;
+}) {
   return (
     <div className="relative">
       <select
@@ -314,12 +322,12 @@ function Select({ name, options, value, error }: { name: string; options: readon
       >
         {!value && (
           <option value="" disabled>
-            Choose…
+            {t.choose}
           </option>
         )}
         {options.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {t.choices[o] ?? o}
           </option>
         ))}
       </select>

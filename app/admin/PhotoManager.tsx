@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { discardUploads, uploadPhoto } from "./actions";
+import { type Texts, fmt } from "@/lib/admin-i18n";
 import type { Photo } from "@/lib/cars";
 import { preparePhoto } from "@/lib/photo-prep";
 
@@ -126,7 +127,7 @@ export function usePhotos(initial: Photo[], onChange: () => void) {
   };
 }
 
-export function PhotoManager({ photos, error }: { photos: ReturnType<typeof usePhotos>; error?: string }) {
+export function PhotoManager({ photos, error, t }: { photos: ReturnType<typeof usePhotos>; error?: string; t: Texts }) {
   const [selected, setSelected] = useState<string | null>(null);
   const { items } = photos;
   const index = items.findIndex((i) => i.id === selected);
@@ -135,10 +136,10 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
   return (
     <fieldset className="mt-5">
       <legend className="flex w-full items-baseline justify-between text-xs font-semibold tracking-[0.16em] text-mute uppercase">
-        Photos <span className="font-normal tracking-normal normal-case">{items.length} / {MAX}</span>
+        {t.photos} <span className="font-normal tracking-normal normal-case">{items.length} / {MAX}</span>
       </legend>
       <input type="hidden" name="photos" value={photos.value} />
-      <p className="mt-1.5 text-xs text-mute">The first photo is the cover. Tap a photo to move or remove it.</p>
+      <p className="mt-1.5 text-xs text-mute">{t.photosHelp}</p>
 
       <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
         {items.map((item, i) => (
@@ -147,7 +148,7 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
             type="button"
             onClick={() => setSelected(selected === item.id ? null : item.id)}
             aria-pressed={selected === item.id}
-            aria-label={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`}
+            aria-label={`${fmt(t.photoN, { n: i + 1 })}${i === 0 ? ` (${t.cover})` : ""}`}
             className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-panel-2 transition ${
               selected === item.id ? "ring-2 ring-white ring-offset-2 ring-offset-ink" : ""
             }`}
@@ -160,12 +161,12 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
             )}
             {item.status !== "ready" && (
               <span className="absolute inset-0 grid place-items-center bg-black/55 text-xs font-medium">
-                {item.status === "uploading" ? <Spinner /> : <span className="rounded-full bg-brand px-2 py-0.5">Failed</span>}
+                {item.status === "uploading" ? <Spinner label={t.uploadingOne} /> : <span className="rounded-full bg-brand px-2 py-0.5">{t.failed}</span>}
               </span>
             )}
             {i === 0 && (
               <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold">
-                Cover
+                {t.cover}
               </span>
             )}
           </button>
@@ -175,7 +176,7 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
           <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-xl border border-dashed border-white/25 text-center text-sm text-white/80 transition hover:border-white/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white/60">
             <span>
               <span className="block text-2xl leading-none">+</span>
-              <span className="mt-1 block">Add photos</span>
+              <span className="mt-1 block">{t.addPhotos}</span>
             </span>
             <input
               type="file"
@@ -193,14 +194,14 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
 
       {current && (
         <div className="mt-3 flex flex-wrap gap-2 rounded-2xl border border-line bg-panel p-2">
-          {current.status === "failed" && <ToolButton onClick={() => photos.retry(current.id)}>Try again</ToolButton>}
+          {current.status === "failed" && <ToolButton onClick={() => photos.retry(current.id)}>{t.tryAgain}</ToolButton>}
           <ToolButton disabled={index === 0} onClick={() => { photos.move(current.id, 0); }}>
-            Make cover
+            {t.makeCover}
           </ToolButton>
-          <ToolButton disabled={index === 0} onClick={() => photos.move(current.id, index - 1)} label="Move left">
+          <ToolButton disabled={index === 0} onClick={() => photos.move(current.id, index - 1)} label={t.moveLeft}>
             ←
           </ToolButton>
-          <ToolButton disabled={index === items.length - 1} onClick={() => photos.move(current.id, index + 1)} label="Move right">
+          <ToolButton disabled={index === items.length - 1} onClick={() => photos.move(current.id, index + 1)} label={t.moveRight}>
             →
           </ToolButton>
           <ToolButton
@@ -210,14 +211,14 @@ export function PhotoManager({ photos, error }: { photos: ReturnType<typeof useP
               setSelected(null);
             }}
           >
-            Remove
+            {t.remove}
           </ToolButton>
         </div>
       )}
 
       {(error || photos.failed > 0) && (
         <p className="mt-2 text-sm text-brand" role="alert">
-          {error ?? `${photos.failed} photo${photos.failed > 1 ? "s" : ""} didn't upload. Tap it to try again or remove it.`}
+          {error ?? (photos.failed === 1 ? t.photoFailedOne : fmt(t.photoFailedMany, { n: photos.failed }))}
         </p>
       )}
     </fieldset>
@@ -252,6 +253,6 @@ function ToolButton({
   );
 }
 
-function Spinner() {
-  return <span className="size-6 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-label="Uploading" />;
+function Spinner({ label }: { label: string }) {
+  return <span className="size-6 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-label={label} />;
 }

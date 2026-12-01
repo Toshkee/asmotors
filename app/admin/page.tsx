@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "./actions";
 import { AdminCarList } from "./AdminCarList";
+import { adminTexts } from "@/lib/admin-lang";
 import { requireAdmin } from "@/lib/auth";
 import { byListing } from "@/lib/cars";
 import { getCars } from "@/lib/db";
@@ -16,32 +17,32 @@ export default function AdminHome(props: PageProps<"/admin">) {
 
 async function Cars({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   await requireAdmin();
-  const [cars, { deleted }] = await Promise.all([getCars(), searchParams]);
+  const [cars, { deleted }, t] = await Promise.all([getCars(), searchParams, adminTexts()]);
 
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl">Cars</h1>
+        <h1 className="font-display text-2xl">{t.cars}</h1>
         <div className="flex items-center gap-1">
           <form action={logout}>
             <button type="submit" className="h-10 rounded-full px-3 text-sm text-mute transition hover:text-white">
-              Log out
+              {t.logOut}
             </button>
           </form>
           <Link
             href="/admin/cars/new"
             className="flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium transition active:scale-95"
           >
-            <span className="text-lg leading-none">+</span> Add car
+            <span className="text-lg leading-none">+</span> {t.addCar}
           </Link>
         </div>
       </div>
       {deleted && (
         <p role="status" className="mt-4 rounded-2xl border border-line bg-panel px-4 py-3 text-sm">
-          The car was deleted.
+          {t.deleted}
         </p>
       )}
-      <AdminCarList cars={[...cars].sort(byListing)} />
+      <AdminCarList cars={[...cars].sort(byListing)} t={t} />
     </>
   );
 }
