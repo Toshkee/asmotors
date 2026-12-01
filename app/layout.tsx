@@ -1,11 +1,7 @@
-import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Michroma } from "next/font/google";
 import Script from "next/script";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { Intro, introScript } from "@/components/Intro";
-import { MobileBar } from "@/components/MobileBar";
+import { introScript } from "@/components/Intro";
 import "./globals.css";
 
 // Fonts are self-hosted by next/font: no request to Google, no layout shift.
@@ -38,23 +34,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children, modal }: LayoutProps<"/">) {
+/** Shared by the shop and the admin; each brings its own header (see (site)/layout and admin/layout) */
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${michroma.variable} antialiased`} suppressHydrationWarning>
-      <body className="pb-safe-bar flex min-h-svh flex-col font-sans">
+      <body className="flex min-h-svh flex-col font-sans">
         {/* Inlined in the server HTML, runs before hydration: skips the intro on repeat visits */}
         <Script id="intro" strategy="beforeInteractive">
           {introScript}
         </Script>
-        <Intro />
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        {/* Reads the URL (hidden on car pages), so it waits for the request */}
-        <Suspense fallback={null}>
-          <MobileBar />
-        </Suspense>
-        {modal}
+        {children}
       </body>
     </html>
   );

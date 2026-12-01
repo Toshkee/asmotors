@@ -8,7 +8,7 @@ import { site, waLink } from "@/lib/site";
 /** Site-wide phone action bar. Car pages render their own, car-specific one. */
 export function MobileBar() {
   const pathname = usePathname();
-  if (pathname.startsWith("/cars/") || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/cars/")) return null;
 
   return (
     <ActionBar>

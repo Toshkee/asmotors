@@ -18,11 +18,8 @@ async function Dashboard() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">Admin</p>
-          <h1 className="mt-2 font-display text-2xl">You&apos;re logged in</h1>
-        </div>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="font-display text-2xl">You&apos;re logged in</h1>
         <form action={logout}>
           <button type="submit" className="h-10 rounded-full border border-line bg-panel px-4 text-sm transition hover:border-white/25">
             Log out
