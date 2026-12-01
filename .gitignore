@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# cloudflare (OpenNext / wrangler)
+.open-next
+.wrangler
+.dev.vars*
+cloudflare-env.d.ts
+
+# photo sizes made by scripts/sizes.mjs
+/public/img/
