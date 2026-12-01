@@ -1,10 +1,11 @@
-// Admin texts in Albanian (default) and English. The public site is not affected.
+// Admin texts in English (default for now) and Albanian. The public site is not affected.
 // Car values (Petrol, SUV...) are stored in English; only their labels in the admin change.
 
 export const LANGS = ["al", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 export const LANG_COOKIE = "as_lang";
-export const DEFAULT_LANG: Lang = "al";
+// English until the Albanian texts are approved; then switch this to "al"
+export const DEFAULT_LANG: Lang = "en";
 
 /** Fills {name} placeholders: fmt("{n} left", { n: 3 }) */
 export const fmt = (s: string, vars: Record<string, string | number>) =>
