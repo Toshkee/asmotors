@@ -87,6 +87,15 @@ export function Gallery({
             className={`relative aspect-[4/5] w-full shrink-0 snap-start overflow-hidden bg-panel-2 lg:rounded-2xl ${twoUp ? "lg:w-[calc(50%-4px)]" : ""}`}
             aria-label={`Open photo ${i + 1} of ${photos.length}`}
           >
+            {/* The whole photo is shown (landscape ones aren't cropped); the space around it
+                is filled with a blurred, darkened copy. Also stands in while the photo loads. */}
+            {p.blur && (
+              <span
+                aria-hidden
+                className="absolute inset-0 scale-125 bg-cover bg-center blur-2xl brightness-50"
+                style={{ backgroundImage: `url(${p.blur})` }}
+              />
+            )}
             <Image
               src={p.src}
               alt={`${alt} – photo ${i + 1}`}
@@ -95,9 +104,7 @@ export function Gallery({
               quality={75}
               preload={i === 0}
               loading={i < 2 ? "eager" : "lazy"}
-              placeholder={p.blur ? "blur" : "empty"}
-              blurDataURL={p.blur}
-              className="object-cover"
+              className="object-contain"
             />
           </button>
         ))}
