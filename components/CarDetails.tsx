@@ -1,4 +1,3 @@
-import { SaveButton } from "./CarButtons";
 import { ShareCar } from "./ShareCar";
 import { CarCard, SoldStamp } from "./CarCard";
 import { Gallery } from "./Gallery";
@@ -91,9 +90,8 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
             <Pill>{car.hp} HP</Pill>
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3">
             <ShareCar car={car} />
-            <SaveButton slug={car.slug} label={title} className="border border-line !bg-panel-2 aria-pressed:!bg-brand" />
           </div>
 
           <div className="mt-5 rounded-2xl border border-line bg-panel-2 p-4">

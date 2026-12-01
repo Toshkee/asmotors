@@ -2,12 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { HeartIcon } from "./CarButtons";
 import { CarCard } from "./CarCard";
 import { Sheet } from "./Sheet";
 import { CloseIcon, SearchIcon, WhatsAppIcon } from "./icons";
 import { type Body, type Car, byListing } from "@/lib/cars";
-import { useSaved } from "@/lib/saved";
 import { waLink } from "@/lib/site";
 
 type Item = { car: Car };
@@ -38,8 +36,6 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
   const [sort, setSort] = useState<Sort>("newest");
   const [q, setQ] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const saved = useSaved();
-  const SAVED = "__saved";
 
   const bodies = useMemo(
     () => BODY_ORDER.filter((b) => items.some(({ car }) => car.body === b)),
@@ -58,9 +54,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = items.filter(({ car }) => {
-      if (brand === SAVED) {
-        if (!saved.includes(car.slug)) return false;
-      } else if (brand !== "All" && car.make !== brand) return false;
+      if (brand !== "All" && car.make !== brand) return false;
       if (body !== "All" && car.body !== body) return false;
       if (condition === "New" && car.km !== 0) return false;
       if (condition === "Used" && car.km === 0) return false;
@@ -74,7 +68,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
       hp: (a, b) => b.hp - a.hp,
     };
     return [...list].sort((a, b) => by[sort](a.car, b.car));
-  }, [items, brand, body, condition, q, sort, saved]);
+  }, [items, brand, body, condition, q, sort]);
 
   const activeFilters = Number(body !== "All") + Number(condition !== "All") + Number(sort !== "newest");
 
@@ -155,28 +149,13 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
               </span>
             </button>
           ))}
-          {saved.length > 0 && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={brand === SAVED}
-              onClick={() => setBrand(SAVED)}
-              className={`flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm sm:h-10 sm:px-4 whitespace-nowrap transition ${
-                brand === SAVED
-                  ? "border-brand bg-brand text-white"
-                  : "border-line bg-panel text-white/85 hover:border-white/25"
-              }`}
-            >
-              <HeartIcon filled size={15} /> Saved {saved.length}
-            </button>
-          )}
         </div>
       </div>
 
       {shown.length !== items.length && shown.length > 0 ? (
         <p className="mt-4 text-sm text-mute" aria-live="polite">
           {shown.length} {shown.length === 1 ? "car" : "cars"}
-          {brand === SAVED ? " saved" : brand !== "All" ? ` · ${brand}` : ""}
+          {brand !== "All" ? ` · ${brand}` : ""}
         </p>
       ) : null}
 
@@ -194,33 +173,21 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
         </div>
       ) : (
         <div className="mt-4 rounded-3xl border border-line bg-panel px-6 py-8 text-center">
-          {brand === SAVED ? (
-            <>
-              <p className="font-display text-lg">No saved cars yet</p>
-              <p className="mt-2 text-sm text-mute">Tap the heart on a car to keep it here.</p>
-              <button type="button" onClick={reset} className="mt-5 h-11 rounded-full border border-line bg-panel-2 px-5 text-sm font-medium">
-                Browse all cars
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="font-display text-lg">No cars match{q.trim() ? ` “${q.trim()}”` : ""}</p>
-              <p className="mx-auto mt-2 max-w-xs text-sm text-mute">
-                Looking for something specific? We can source it for you.
-              </p>
-              <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-                <a
-                  href={waLink(`Hi AS Motors, I'm looking for ${q.trim() || "a specific car"}. Can you help?`)}
-                  className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-medium"
-                >
-                  <WhatsAppIcon width={18} height={18} /> Ask us on WhatsApp
-                </a>
-                <button type="button" onClick={reset} className="h-11 rounded-full border border-line bg-panel-2 px-5 text-sm font-medium">
-                  Clear filters
-                </button>
-              </div>
-            </>
-          )}
+          <p className="font-display text-lg">No cars match{q.trim() ? ` “${q.trim()}”` : ""}</p>
+          <p className="mx-auto mt-2 max-w-xs text-sm text-mute">
+            Looking for something specific? We can source it for you.
+          </p>
+          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+            <a
+              href={waLink(`Hi AS Motors, I'm looking for ${q.trim() || "a specific car"}. Can you help?`)}
+              className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-medium"
+            >
+              <WhatsAppIcon width={18} height={18} /> Ask us on WhatsApp
+            </a>
+            <button type="button" onClick={reset} className="h-11 rounded-full border border-line bg-panel-2 px-5 text-sm font-medium">
+              Clear filters
+            </button>
+          </div>
         </div>
       )}
 
