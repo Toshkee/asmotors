@@ -1,11 +1,13 @@
 // Fills the database and photo storage with the 34 Instagram cars.
 //
-//   npm run db:seed            local (.wrangler/state), what `npm run dev` / `preview` use
+//   npm run db:seed              local (.wrangler/state), what `npm run dev` / `preview` use
+//   npm run db:seed -- --remote  the real database + bucket on Cloudflare (needs wrangler login)
 //
 // Safe to re-run: it clears the cars and their photos first.
 // Each photo is stored as the 1080px original plus 360/640/828px copies
 // (served by app/p/[...key]/route.ts, picked by lib/image-loader.ts).
 import fs from "node:fs/promises";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { getPlatformProxy } from "wrangler";
 import { seedCars, seedFeatured } from "./cars.mts";
@@ -15,7 +17,27 @@ type Env = { DB: D1Database; PHOTOS: R2Bucket };
 const WIDTHS = [360, 640, 828];
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const proxy = await getPlatformProxy<Env>();
+// --remote: same bindings, but pointed at the live resources through a temporary config
+const remote = process.argv.includes("--remote");
+let configPath: string | undefined;
+if (remote) {
+  const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  configPath = "wrangler.seed-remote.json";
+  writeFileSync(
+    configPath,
+    JSON.stringify({
+      name: config.name,
+      account_id: config.account_id,
+      compatibility_date: config.compatibility_date,
+      d1_databases: config.d1_databases.map((d: object) => ({ ...d, remote: true })),
+      r2_buckets: config.r2_buckets.map((b: object) => ({ ...b, remote: true })),
+    }),
+  );
+  process.on("exit", () => rmSync(configPath!, { force: true }));
+  console.log("seeding the REMOTE database and bucket on Cloudflare");
+}
+
+const proxy = await getPlatformProxy<Env>(configPath ? { configPath } : {});
 const { DB, PHOTOS } = proxy.env;
 
 // Start clean: rows, then every stored car photo
@@ -51,11 +73,13 @@ for (const c of seedCars) {
     const key = `cars/${c.slug}/${pad(n)}.webp`;
     const original = await fs.readFile(`scripts/seed/photos/${c.slug}/${pad(n)}.webp`);
     const meta = { httpMetadata: { contentType: "image/webp" } };
-    await PHOTOS.put(key, original, meta);
-    for (const w of WIDTHS) {
-      const copy = await sharp(original).resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
-      await PHOTOS.put(key.replace(/\.webp$/, `-${w}.webp`), copy, meta);
-    }
+    const copies = await Promise.all(
+      WIDTHS.map((w) => sharp(original).resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer()),
+    );
+    await Promise.all([
+      PHOTOS.put(key, original, meta),
+      ...WIDTHS.map((w, i) => PHOTOS.put(key.replace(/\.webp$/, `-${w}.webp`), copies[i], meta)),
+    ]);
     const blur = await sharp(original).resize(8, 10).webp({ quality: 40 }).toBuffer();
     rows.push(insertPhoto.bind(c.slug, key, position, `data:image/webp;base64,${blur.toString("base64")}`));
     stored += 1 + WIDTHS.length;

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asmotors",
+  "account_id": "7de6a59b04f8b91abcd6c73aa62a6798",
   // OpenNext builds the Worker and the static files into .open-next
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
@@ -10,13 +11,12 @@
     "binding": "ASSETS"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "asmotors" }],
-  // Cars and their photo list. The id is a placeholder until the real database
-  // is created on Cloudflare (step: hosting); everything runs locally until then.
+  // Cars and their photo list (created in EEUR, closest to Tirana)
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "asmotors",
-      "database_id": "00000000-0000-4000-8000-000000000000",
+      "database_id": "bce31df5-b005-49e4-a8d9-ecfb07a9cc7a",
       "migrations_dir": "migrations"
     }
   ],

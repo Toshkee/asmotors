@@ -20,7 +20,9 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
   `lib/image-loader.ts` picks the right size, so no paid image resizing is needed.
 - **Seed data**: `scripts/seed/` has the 34 Instagram cars and their photos;
   `npm run db:seed` loads them (safe to re-run, it starts clean).
-- Locally everything runs on your Mac (`.wrangler/state`); nothing touches Cloudflare
-  until we deploy.
+- Locally everything runs on your Mac (`.wrangler/state`).
+- **Test link**: https://asmotors.tosiicp.workers.dev (`npm run deploy`). The live database
+  and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
+  real edits are made there: it resets them to the 34 starting cars.
 - Hosting: `main` is live on Vercel; the `cloudflare` branch runs on Cloudflare Workers
   through the OpenNext adapter (`wrangler.jsonc`, `open-next.config.ts`).

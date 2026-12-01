@@ -44,5 +44,6 @@ next-env.d.ts
 .open-next
 .wrangler
 .dev.vars*
+wrangler.seed-remote.json
 cloudflare-env.d.ts
 
