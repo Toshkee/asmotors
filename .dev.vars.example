@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development (that file is gitignored).
+# On Cloudflare these are secrets: npx wrangler secret put ADMIN_PASSWORD (and AUTH_SECRET)
+ADMIN_PASSWORD="choose-a-password"
+AUTH_SECRET="64 random hex characters: openssl rand -hex 32"
