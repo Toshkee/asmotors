@@ -28,8 +28,11 @@ export function Sheet({
   const closing = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  const token = useRef({});
 
   useEffect(() => {
+    const me = token.current;
+    openSheets.push(me);
     // Next keeps closed pop-ups alive but hidden (for instant re-open), so reset on every show
     closing.current = false;
     if (panel.current) panel.current.style.transform = panel.current.style.transition = "";
@@ -38,6 +41,7 @@ export function Sheet({
     return () => {
       cancelAnimationFrame(id);
       unlock();
+      openSheets.splice(openSheets.indexOf(me), 1);
     };
   }, []);
 
@@ -107,7 +111,8 @@ export function Sheet({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      // Sheets can stack (share on top of a car): Escape closes only the top one
+      if (e.key === "Escape" && openSheets.at(-1) === token.current) close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -154,3 +159,6 @@ export function Sheet({
 }
 
 const noop = () => () => {};
+
+/** Open sheets, oldest first */
+const openSheets: object[] = [];

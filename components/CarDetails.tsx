@@ -1,4 +1,5 @@
-import { SaveButton, ShareButton } from "./CarButtons";
+import { SaveButton } from "./CarButtons";
+import { ShareCar } from "./ShareCar";
 import { CarCard, SoldStamp } from "./CarCard";
 import { Gallery } from "./Gallery";
 import Link from "next/link";
@@ -91,7 +92,7 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <ShareButton title={`${title} ${car.year} – AS Motors`} path={`/cars/${car.slug}`} />
+            <ShareCar car={car} />
             <SaveButton slug={car.slug} label={title} className="border border-line !bg-panel-2 aria-pressed:!bg-brand" />
           </div>
 

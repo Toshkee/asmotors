@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { toggleSaved, useSaved } from "@/lib/saved";
 
 export function HeartIcon({ filled, size = 20 }: { filled: boolean; size?: number }) {
@@ -25,37 +24,6 @@ export function SaveButton({ slug, label, className = "" }: { slug: string; labe
       } ${className}`}
     >
       <HeartIcon filled={saved} size={18} />
-    </button>
-  );
-}
-
-/** Native share sheet on phones (WhatsApp, Viber, ...), copy link elsewhere. */
-export function ShareButton({ title, path }: { title: string; path: string }) {
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const url = new URL(path, window.location.origin).toString();
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-      } catch {}
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {}
-  };
-  return (
-    <button
-      type="button"
-      onClick={share}
-      className="flex h-10 items-center gap-2 rounded-full border border-line bg-panel-2 px-4 text-sm transition hover:border-white/25 active:scale-95"
-    >
-      <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-      </svg>
-      {copied ? "Link copied" : "Share"}
     </button>
   );
 }
