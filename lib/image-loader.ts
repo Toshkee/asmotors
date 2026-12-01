@@ -11,7 +11,7 @@
 const WIDTHS = [360, 640, 828];
 
 export default function imageLoader({ src, width }: { src: string; width: number; quality?: number }) {
-  if (!/^\/p\/cars\/.+\.webp$/.test(src)) return src;
+  if (!/^\/p\/(cars|photos)\/.+\.(webp|jpg)$/.test(src)) return src;
   const w = WIDTHS.find((x) => x >= width);
-  return w ? src.replace(/\.webp$/, `-${w}.webp`) : src;
+  return w ? src.replace(/\.(webp|jpg)$/, `-${w}.$1`) : src;
 }

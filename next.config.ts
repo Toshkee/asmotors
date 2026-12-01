@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Admin photo uploads: one photo in 4 sizes per request (made small on the phone first)
+    serverActions: { bodySizeLimit: "8mb" },
+  },
   // The app is one screen now; keep old /inventory links working
   async redirects() {
     return [{ source: "/inventory", destination: "/", permanent: true }];

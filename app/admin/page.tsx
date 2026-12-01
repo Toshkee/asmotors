@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "./actions";
 import { AdminCarList } from "./AdminCarList";
@@ -19,13 +20,21 @@ async function Cars({ searchParams }: { searchParams: PageProps<"/admin">["searc
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl">Cars</h1>
-        <form action={logout}>
-          <button type="submit" className="h-9 rounded-full px-3 text-sm text-mute transition hover:text-white">
-            Log out
-          </button>
-        </form>
+        <div className="flex items-center gap-1">
+          <form action={logout}>
+            <button type="submit" className="h-10 rounded-full px-3 text-sm text-mute transition hover:text-white">
+              Log out
+            </button>
+          </form>
+          <Link
+            href="/admin/cars/new"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium transition active:scale-95"
+          >
+            <span className="text-lg leading-none">+</span> Add car
+          </Link>
+        </div>
       </div>
       {deleted && (
         <p role="status" className="mt-4 rounded-2xl border border-line bg-panel px-4 py-3 text-sm">

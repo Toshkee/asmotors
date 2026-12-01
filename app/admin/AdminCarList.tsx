@@ -4,28 +4,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
-import { type Car, coverOf, formatKm, formatPrice } from "@/lib/cars";
+import { type Car, brandsOf, coverOf, formatKm, formatPrice } from "@/lib/cars";
 
 type Filter = "all" | "sale" | "sold";
 
-/** Every car, newest first, with search and a for-sale / sold filter. Tap a car to edit it. */
+/** Every car, newest first, with search, brand and for-sale / sold filters. Tap a car to edit it. */
 export function AdminCarList({ cars }: { cars: Car[] }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const sold = cars.filter((c) => c.sold).length;
+  const [brand, setBrand] = useState<string | null>(null);
+  const brands = useMemo(() => brandsOf(cars), [cars]);
+  // Counts follow the brand picked, so "Sold 2" means sold cars of that brand
+  const ofBrand = brand ? cars.filter((c) => c.make === brand) : cars;
+  const sold = ofBrand.filter((c) => c.sold).length;
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return cars.filter(
       (c) =>
+        (!brand || c.make === brand) &&
         (filter === "all" || (filter === "sold") === !!c.sold) &&
         (!needle || `${c.make} ${c.model} ${c.trim} ${c.year}`.toLowerCase().includes(needle)),
     );
-  }, [cars, q, filter]);
+  }, [cars, q, filter, brand]);
 
   const tabs: { id: Filter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: cars.length },
-    { id: "sale", label: "For sale", count: cars.length - sold },
+    { id: "all", label: "All", count: ofBrand.length },
+    { id: "sale", label: "For sale", count: ofBrand.length - sold },
     { id: "sold", label: "Sold", count: sold },
   ];
 
@@ -70,6 +75,23 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
         ))}
       </div>
 
+      {/* Brands: scrolls sideways on phones */}
+      <div className="bleed mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Brand">
+        {[{ make: null, count: cars.length }, ...brands].map((b) => (
+          <button
+            key={b.make ?? "all"}
+            type="button"
+            aria-pressed={brand === b.make}
+            onClick={() => setBrand(b.make)}
+            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] whitespace-nowrap transition ${
+              brand === b.make ? "border-brand bg-brand text-white" : "border-line bg-panel text-white/80 hover:border-white/25"
+            }`}
+          >
+            {b.make ?? "All brands"} <span className={brand === b.make ? "text-white/75" : "text-mute"}>{b.count}</span>
+          </button>
+        ))}
+      </div>
+
       {shown.length ? (
         <ul className="mt-4 space-y-2">
           {shown.map((car) => (
@@ -80,7 +102,7 @@ export function AdminCarList({ cars }: { cars: Car[] }) {
         </ul>
       ) : (
         <p className="mt-6 rounded-2xl border border-line bg-panel px-4 py-8 text-center text-sm text-mute">
-          {q.trim() ? `No cars match “${q.trim()}”.` : filter === "sold" ? "No sold cars." : "No cars."}
+          {q.trim() ? `No cars match “${q.trim()}”.` : filter === "sold" ? `No sold ${brand ?? ""} cars.` : "No cars."}
         </p>
       )}
     </>
