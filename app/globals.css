@@ -1,26 +1,165 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #09090a;
+  --color-panel: #121214;
+  --color-panel-2: #1a1a1d;
+  --color-line: #26262b;
+  --color-mute: #9b9ba4;
+  --color-brand: #e1252f;
+  --color-brand-dark: #b81a23;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-michroma), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
   }
 }
 
+/*
+ * One spacing scale for the page edges, used everywhere (header, toolbar,
+ * grid, footer, bottom bar) so all edges line up: 16px phone, 24px tablet, 32px desktop.
+ */
+:root {
+  color-scheme: dark;
+  --gutter: 1rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@utility px-gutter {
+  padding-inline: var(--gutter);
+}
+/* Full-bleed strip inside a padded container (sticky toolbar, swipe rows) */
+@utility bleed {
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  /* keeps the layout from shifting when a pop-up freezes the page (desktop scrollbars) */
+  scrollbar-gutter: stable;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: #fff;
+}
+
+/* Horizontal swipe rows without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Space for the fixed bottom bar on phones, incl. the iPhone home indicator */
+.pb-safe-bar {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-safe-bar {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Intro screen (first visit per session) ----------
+ * Pure CSS so it shows before any JavaScript and hides itself;
+ * the page and photos keep loading underneath it. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  animation: intro-out 0.45s ease-in 1.25s forwards;
+}
+html.intro-seen .intro {
+  display: none;
+}
+.intro-logo {
+  font-size: clamp(30px, 8.5vw, 46px);
+  display: flex;
+  overflow: hidden;
+}
+.intro-as,
+.intro-motors {
+  transform-box: fill-box;
+}
+.intro-as {
+  animation: intro-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+.intro-motors {
+  animation: intro-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s both;
+}
+.intro-bar {
+  margin: 18px auto 0;
+  height: 2px;
+  width: 120px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+.intro-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--color-brand);
+  transform-origin: left;
+  animation: intro-load 1s cubic-bezier(0.6, 0, 0.2, 1) 0.2s both;
+}
+.intro-tag {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+  animation: intro-fade 0.6s ease-out 0.45s both;
+}
+@keyframes intro-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-load {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    animation-delay: 0.4s;
+  }
+  .intro *,
+  .intro *::after {
+    animation: none !important;
+  }
 }
