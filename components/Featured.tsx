@@ -1,18 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "./icons";
-import { blurOf } from "@/lib/blur";
-import { type Car, formatKm, photo } from "@/lib/cars";
-
-export type FeaturedItem = { car: Car; photoIndex: number; position?: string };
+import { type Car, formatKm } from "@/lib/cars";
 
 /** Swipeable "Featured" strip at the top: big photos, next slide peeks in. */
-export function Featured({ items }: { items: FeaturedItem[] }) {
+export function Featured({ cars }: { cars: Car[] }) {
+  const items = cars
+    .filter((c) => c.featured && !c.sold)
+    .sort((a, b) => a.featured!.rank - b.featured!.rank);
+  if (!items.length) return null;
   return (
     <section aria-label="Featured cars">
       <div className="no-scrollbar bleed flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto lg:gap-5">
-        {items.map(({ car, photoIndex, position }, i) => {
-          const src = photo(car, photoIndex);
+        {items.map((car, i) => {
+          const photo = car.photos[car.featured!.photo] ?? car.photos[0];
+          if (!photo) return null;
           return (
             <Link
               key={car.slug}
@@ -21,16 +23,16 @@ export function Featured({ items }: { items: FeaturedItem[] }) {
               className="group relative aspect-[16/11] w-[86%] shrink-0 snap-start overflow-hidden rounded-3xl border border-line bg-panel-2 sm:w-[60%] lg:aspect-[16/8] lg:w-[calc(50%-10px)]"
             >
               <Image
-                src={src}
+                src={photo.src}
                 alt={`${car.make} ${car.model} ${car.trim}`}
                 fill
                 preload={i === 0}
                 sizes="(min-width: 1024px) 45vw, (min-width: 640px) 60vw, 86vw"
                 quality={75}
                 placeholder="blur"
-                blurDataURL={blurOf(src)}
+                blurDataURL={photo.blur}
                 className="object-cover transition duration-700 group-hover:scale-[1.03]"
-                style={{ objectPosition: position ?? "center" }}
+                style={{ objectPosition: car.featured!.position ?? "center" }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <span className="absolute top-3 left-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] uppercase lg:top-4 lg:left-4">

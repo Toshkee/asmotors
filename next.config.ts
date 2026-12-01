@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/inventory", destination: "/", permanent: true }];
   },
   images: {
-    // Ready-made sizes (scripts/sizes.mjs) instead of on-request resizing: free on any host
+    // Ready-made sizes stored with each photo (lib/image-loader.ts): no paid resizing on any host
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",
     qualities: [60, 75],

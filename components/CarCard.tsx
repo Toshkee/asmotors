@@ -9,16 +9,15 @@ import { type Car, coverOf, formatKm, formatPrice, isNew } from "@/lib/cars";
  */
 export function CarCard({
   car,
-  blur,
   sizes = "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, 50vw",
   preload = false,
 }: {
   car: Car;
-  blur?: string;
   sizes?: string;
   preload?: boolean;
 }) {
   const label = `${car.make} ${car.model}`;
+  const cover = coverOf(car);
   return (
     <div className="group relative h-full">
       {/* scroll={false}: the car opens as an overlay, so the grid must not jump to the top */}
@@ -28,17 +27,17 @@ export function CarCard({
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition active:scale-[0.98] hover:border-white/20 lg:rounded-3xl"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-panel-2">
-          <Image
-            src={coverOf(car)}
+          {cover && <Image
+            src={cover.src}
             alt={`${car.make} ${car.model} ${car.trim}`}
             fill
             sizes={sizes}
             quality={60}
             preload={preload}
-            placeholder={blur ? "blur" : "empty"}
-            blurDataURL={blur}
+            placeholder={cover.blur ? "blur" : "empty"}
+            blurDataURL={cover.blur}
             className={`object-cover transition duration-500 group-hover:scale-[1.03] ${car.sold ? "grayscale" : ""}`}
-          />
+          />}
           {!car.sold && car.km !== null && (
             <span
               className={`absolute top-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase lg:top-3 lg:left-3 lg:px-2.5 lg:py-1 lg:text-[11px] ${

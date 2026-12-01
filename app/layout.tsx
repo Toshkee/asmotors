@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Michroma } from "next/font/google";
 import Script from "next/script";
@@ -49,7 +50,10 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
-        <MobileBar />
+        {/* Reads the URL (hidden on car pages), so it waits for the request */}
+        <Suspense fallback={null}>
+          <MobileBar />
+        </Suspense>
         {modal}
       </body>
     </html>

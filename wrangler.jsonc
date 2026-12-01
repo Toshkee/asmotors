@@ -10,5 +10,17 @@
     "binding": "ASSETS"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "asmotors" }],
+  // Cars and their photo list. The id is a placeholder until the real database
+  // is created on Cloudflare (step: hosting); everything runs locally until then.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "asmotors",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Car photos (originals + 360/640/828px copies)
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "asmotors-photos" }],
   "observability": { "enabled": true }
 }

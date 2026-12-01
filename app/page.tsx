@@ -1,27 +1,18 @@
 import { Suspense } from "react";
-import { CarCard } from "@/components/CarCard";
 import { BrandTiles } from "@/components/BrandTiles";
-import { Featured, type FeaturedItem } from "@/components/Featured";
+import { Featured } from "@/components/Featured";
 import { InventoryBrowser } from "@/components/InventoryBrowser";
 import { PinIcon } from "@/components/icons";
-import { blurOf } from "@/lib/blur";
-import { byListing, cars, coverOf, getCar } from "@/lib/cars";
+import { byListing } from "@/lib/cars";
+import { getCars } from "@/lib/db";
 import { site } from "@/lib/site";
 
-// Showroom favourites for the top strip (single-shot photos crop well to a wide frame)
-const featured: FeaturedItem[] = [
-  { car: getCar("ferrari-sf90-xx-stradale")!, photoIndex: 0, position: "center 62%" },
-  { car: getCar("rolls-royce-cullinan")!, photoIndex: 0, position: "center 58%" },
-  { car: getCar("ferrari-purosangue")!, photoIndex: 0, position: "center 58%" },
-  { car: getCar("mercedes-g63-amg")!, photoIndex: 0, position: "center 62%" },
-  { car: getCar("range-rover-p615-sv")!, photoIndex: 9, position: "center 58%" },
-];
-
-/** The whole app is this one screen: cars grid; details open on top of it. */
+/**
+ * The whole app is this one screen: cars grid; details open on top of it.
+ * The heading is static (sent instantly); the cars come from the database per
+ * request and stream in right behind it, with a same-size skeleton meanwhile.
+ */
 export default function Home() {
-  const items = [...cars].sort(byListing).map((car) => ({ car, blur: blurOf(coverOf(car)) }));
-  const available = cars.filter((c) => !c.sold).length;
-
   return (
     <div className="mx-auto max-w-7xl px-gutter pb-10 lg:pb-16">
       <section className="flex items-end justify-between gap-4 pt-5 pb-4 lg:pt-10 lg:pb-6">
@@ -35,31 +26,61 @@ export default function Home() {
             <br className="sm:hidden" /> of premium cars.
           </h1>
         </div>
-        <p className="hidden shrink-0 text-right text-sm text-mute sm:block">
-          <span className="font-display text-lg text-white">{available}</span> cars in stock
-        </p>
+        <Suspense fallback={null}>
+          <StockCount />
+        </Suspense>
       </section>
 
-      <Featured items={featured} />
+      <Suspense fallback={<HomeSkeleton />}>
+        <HomeCars />
+      </Suspense>
+    </div>
+  );
+}
 
+async function StockCount() {
+  const available = (await getCars()).filter((c) => !c.sold).length;
+  return (
+    <p className="hidden shrink-0 text-right text-sm text-mute sm:block">
+      <span className="font-display text-lg text-white">{available}</span> cars in stock
+    </p>
+  );
+}
+
+async function HomeCars() {
+  const cars = (await getCars()).sort(byListing);
+  return (
+    <>
+      <Featured cars={cars} />
       <div className="mt-8 lg:mt-12">
-        <BrandTiles />
+        <BrandTiles cars={cars} />
       </div>
-
       <div className="mt-6 lg:mt-10">
-        {/* Filters read ?brand= from the URL, so they render inside Suspense.
-            The fallback is the same unfiltered grid, so the first paint already shows cars. */}
-        <Suspense
-          fallback={
-            <div className="grid grid-cols-2 gap-3 pt-[127px] sm:grid-cols-3 sm:pt-[131px] lg:gap-5 lg:pt-[145px] xl:grid-cols-4">
-              {items.map(({ car, blur }) => (
-                <CarCard key={car.slug} car={car} blur={blur} />
-              ))}
-            </div>
-          }
-        >
-          <InventoryBrowser items={items} />
-        </Suspense>
+        <InventoryBrowser items={cars.map((car) => ({ car }))} />
+      </div>
+    </>
+  );
+}
+
+/** Same shapes and sizes as the real content, so nothing jumps when cars arrive */
+function HomeSkeleton() {
+  return (
+    <div className="animate-pulse" aria-hidden>
+      <div className="bleed flex gap-3 overflow-hidden lg:gap-5">
+        <div className="aspect-[16/11] w-[86%] shrink-0 rounded-3xl bg-panel-2 sm:w-[60%] lg:aspect-[16/8] lg:w-[calc(50%-10px)]" />
+        <div className="aspect-[16/11] w-[86%] shrink-0 rounded-3xl bg-panel-2 sm:w-[60%] lg:aspect-[16/8] lg:w-[calc(50%-10px)]" />
+      </div>
+      <div className="mt-8 h-6 w-40 rounded bg-panel-2 lg:mt-12" />
+      <div className="bleed mt-3 flex gap-3 overflow-hidden lg:mx-0 lg:grid lg:grid-cols-8 lg:px-0">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="aspect-[3/4] w-[34%] shrink-0 rounded-2xl bg-panel-2 sm:w-[22%] lg:w-auto" />
+        ))}
+      </div>
+      <div className="mt-6 h-11 rounded-full bg-panel-2 lg:mt-10" />
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-6 lg:gap-5 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="aspect-[4/5] rounded-2xl bg-panel-2 lg:rounded-3xl" />
+        ))}
       </div>
     </div>
   );

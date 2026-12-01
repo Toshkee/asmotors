@@ -10,7 +10,7 @@ import { type Body, type Car, byListing } from "@/lib/cars";
 import { useSaved } from "@/lib/saved";
 import { waLink } from "@/lib/site";
 
-type Item = { car: Car; blur?: string };
+type Item = { car: Car };
 type Sort = "newest" | "year" | "km" | "hp";
 type Condition = "All" | "New" | "Used";
 
@@ -186,9 +186,9 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
           key={`${brand}|${body}|${condition}|${sort}|${q}`}
           className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-6 lg:gap-5 xl:grid-cols-4"
         >
-          {shown.map(({ car, blur }, i) => (
+          {shown.map(({ car }, i) => (
             <div key={car.slug} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <CarCard car={car} blur={blur} preload={i < 2} />
+              <CarCard car={car} preload={i < 2} />
             </div>
           ))}
         </div>

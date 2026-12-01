@@ -5,24 +5,24 @@ import { Suspense } from "react";
 import { ActionBar } from "@/components/ActionBar";
 import { CarActions, CarDetails } from "@/components/CarDetails";
 import { ArrowLeft } from "@/components/icons";
-import { cars, coverOf, formatKm, getCar, titleOf } from "@/lib/cars";
+import { coverOf, formatKm, titleOf } from "@/lib/cars";
+import { getCar, getCars } from "@/lib/db";
 
 // Full page for a car, used when someone opens a shared link directly.
 // Tapping a car inside the app opens app/@modal/(.)cars/[slug] instead.
 
-// Every car is pre-built as static HTML; the Suspense boundary keeps navigation instant.
-export function generateStaticParams() {
-  return cars.map((c) => ({ slug: c.slug }));
-}
+// Cars come from the database per request, so new cars work without a rebuild.
+// The Suspense boundary sends the page frame instantly while the car loads.
 
 export async function generateMetadata(props: PageProps<"/cars/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const car = getCar(slug);
+  const car = await getCar(slug);
   if (!car) return {};
+  const cover = coverOf(car);
   return {
     title: `${titleOf(car)} ${car.year}`,
     description: `${titleOf(car)} · ${car.year} · ${formatKm(car.km)} · ${car.hp} HP. Available at AS Motors, Tirana.`,
-    openGraph: { images: [coverOf(car)] },
+    openGraph: cover ? { images: [cover.src] } : undefined,
   };
 }
 
@@ -44,12 +44,13 @@ export default function CarPage(props: PageProps<"/cars/[slug]">) {
 
 async function CarContent({ params }: { params: PageProps<"/cars/[slug]">["params"] }) {
   const { slug } = await params;
-  const car = getCar(slug);
+  const all = await getCars();
+  const car = all.find((c) => c.slug === slug);
   if (!car) notFound();
 
   return (
     <>
-      <CarDetails car={car} variant="page" />
+      <CarDetails car={car} all={all} variant="page" />
       <ActionBar>
         <div className="flex-1">
           <CarActions car={car} compact />

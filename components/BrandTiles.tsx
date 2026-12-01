@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { blurOf } from "@/lib/blur";
-import { brands, coverOf, getCar } from "@/lib/cars";
+import { type Car, brandsOf, byListing, coverOf } from "@/lib/cars";
 
-// One hero car per brand for the tile photo
+// Preferred hero car per brand for the tile photo (otherwise the brand's newest car)
 const heroCar: Record<string, string> = {
   Volkswagen: "vw-tiguan-life",
   Audi: "audi-rs5-avant",
@@ -16,7 +15,8 @@ const heroCar: Record<string, string> = {
 };
 
 /** "Shop by brand": photo tiles with counts (like the Rokšped app's brand rows). */
-export function BrandTiles() {
+export function BrandTiles({ cars }: { cars: Car[] }) {
+  const brands = brandsOf(cars);
   return (
     <section aria-labelledby="brands-title">
       <div className="flex items-end justify-between">
@@ -27,23 +27,25 @@ export function BrandTiles() {
       </div>
       <div className="no-scrollbar bleed mt-3 flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto lg:mx-0 lg:grid lg:grid-cols-8 lg:px-0">
         {brands.map(({ make, count }) => {
-          const car = getCar(heroCar[make] ?? "");
-          const src = car ? coverOf(car) : undefined;
+          const car =
+            cars.find((c) => c.slug === heroCar[make]) ??
+            cars.filter((c) => c.make === make).sort(byListing)[0];
+          const cover = car ? coverOf(car) : undefined;
           return (
             <Link
               key={make}
               href={`/?brand=${encodeURIComponent(make)}#cars`}
               className="group relative aspect-[3/4] w-[34%] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-panel-2 sm:w-[22%] lg:w-auto"
             >
-              {src && (
+              {cover && (
                 <Image
-                  src={src}
+                  src={cover.src}
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 12vw, (min-width: 640px) 22vw, 34vw"
                   quality={60}
-                  placeholder="blur"
-                  blurDataURL={blurOf(src)}
+                  placeholder={cover.blur ? "blur" : "empty"}
+                  blurDataURL={cover.blur}
                   className="object-cover transition duration-500 group-hover:scale-105"
                 />
               )}

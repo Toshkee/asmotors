@@ -4,18 +4,7 @@ import { Gallery } from "./Gallery";
 import Link from "next/link";
 import { ArrowLeft, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
 import { btn } from "./ActionBar";
-import { blurOf } from "@/lib/blur";
-import {
-  type Car,
-  byListing,
-  cars,
-  coverOf,
-  formatKm,
-  formatPrice,
-  isNew,
-  photosOf,
-  titleOf,
-} from "@/lib/cars";
+import { type Car, byListing, formatKm, formatPrice, isNew, titleOf } from "@/lib/cars";
 import { site, waLink } from "@/lib/site";
 
 export const enquiry = (car: Car) =>
@@ -39,9 +28,9 @@ export function CarActions({ car, compact = false }: { car: Car; compact?: boole
  * Everything about one car. Used both in the pop-up (opened from the grid)
  * and on the full page (opened from a shared link).
  */
-export function CarDetails({ car, variant }: { car: Car; variant: "page" | "sheet" }) {
+export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; variant: "page" | "sheet" }) {
   const sheet = variant === "sheet";
-  const photos = photosOf(car).map((src) => ({ src, blur: blurOf(src) }));
+  const photos = car.photos;
   const title = titleOf(car);
 
   const specs: [string, string][] = [
@@ -57,7 +46,7 @@ export function CarDetails({ car, variant }: { car: Car; variant: "page" | "shee
     ["Condition", car.km === null ? "Ask us" : isNew(car) ? "New" : "Used"],
   ];
 
-  const similar = cars
+  const similar = all
     .filter((c) => c.slug !== car.slug && !c.sold && (c.make === car.make || c.body === car.body))
     .sort(byListing)
     .slice(0, 4);
@@ -158,7 +147,6 @@ export function CarDetails({ car, variant }: { car: Car; variant: "page" | "shee
               <div key={c.slug} className={`shrink-0 snap-start ${sheet ? "w-[44%] sm:w-[32%] lg:w-[23%]" : "w-[44%] sm:w-[32%] lg:w-auto"}`}>
                 <CarCard
                   car={c}
-                  blur={blurOf(coverOf(c))}
                   sizes="(min-width: 1024px) 22vw, (min-width: 640px) 32vw, 44vw"
                 />
               </div>
