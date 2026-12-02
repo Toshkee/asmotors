@@ -36,8 +36,9 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
 - **Languages**: the site and the admin are in English and Albanian (AL | EN switch, one choice
   per device in the `as_lang` cookie). Site texts: `lib/i18n.ts` (English by default); admin texts:
   `lib/admin-i18n.ts`. Car values are stored in English and only translated for display.
-- **Live**: https://as-motors.co, deployed with
-  `npm run deploy`. The live database
+- **Live**: https://as-motors.co. Every push to `main` deploys it automatically (Cloudflare
+  Workers Builds, see the Worker's Deployments tab); `npm run deploy` still works by hand.
+  The live database
   and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
   real edits are made there: it resets them to the 34 starting cars.
 - Hosting: Cloudflare Workers through the OpenNext adapter (`wrangler.jsonc`,
