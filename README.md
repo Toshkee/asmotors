@@ -38,4 +38,4 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
   and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
   real edits are made there: it resets them to the 34 starting cars.
 - Hosting: Cloudflare Workers through the OpenNext adapter (`wrangler.jsonc`,
-  `open-next.config.ts`). Vercel deploys are switched off in `vercel.json`.
+  `open-next.config.ts`).
