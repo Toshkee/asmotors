@@ -95,7 +95,8 @@ export async function logIn(attempt: string): Promise<LoginResult> {
   }
   if (recent >= MAX_TRIES) return { error: "tooMany" };
 
-  if (!sameBytes(await sha256(attempt), await sha256(password))) {
+  // Spaces at either end are ignored (phones add one after autocomplete or a paste)
+  if (!sameBytes(await sha256(attempt.trim()), await sha256(password.trim()))) {
     try {
       await env.DB.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(ip, Date.now()).run();
     } catch {

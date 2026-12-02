@@ -268,7 +268,7 @@ const al: Texts = {
     FWD: "Tërheqje e përparme",
     SUV: "SUV",
     Sedan: "Sedan",
-    Estate: "Karavan",
+    Estate: "Portobagazh",
     Hatchback: "Hatchback",
     Crossover: "Crossover",
     Coupe: "Kupe",

@@ -12,14 +12,23 @@ import { site, waLink } from "@/lib/site";
 export const enquiry = (car: Car, t: SiteTexts) =>
   fmt(car.coming ? t.waComing : t.waCar, { car: titleOf(car), year: car.year });
 
-/** Call + WhatsApp buttons for a car (bottom of the pop-up / phone action bar). */
+/**
+ * Call + WhatsApp buttons for a car (bottom of the pop-up / phone action bar).
+ * Compact: Call is a square phone button, so the WhatsApp label fits on one line in Albanian.
+ */
 export function CarActions({ car, t, compact = false }: { car: Car; t: SiteTexts; compact?: boolean }) {
   return (
     <div className="flex gap-2">
-      <a href={site.phoneHref} className={`${btn("ghost")} max-w-[38%]`}>
-        <PhoneIcon /> {compact ? t.call : site.phone}
-      </a>
-      <a href={waLink(enquiry(car, t))} className={btn("primary")}>
+      {compact ? (
+        <a href={site.phoneHref} aria-label={t.call} className={`${btn("ghost")} w-12 flex-none`}>
+          <PhoneIcon />
+        </a>
+      ) : (
+        <a href={site.phoneHref} className={`${btn("ghost")} max-w-[38%]`}>
+          <PhoneIcon /> {site.phone}
+        </a>
+      )}
+      <a href={waLink(enquiry(car, t))} className={`${btn("primary")} whitespace-nowrap`}>
         <WhatsAppIcon /> {car.sold ? t.askSimilar : t.askThis}
       </a>
     </div>

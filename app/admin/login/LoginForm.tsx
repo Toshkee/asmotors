@@ -21,6 +21,10 @@ export function LoginForm({ t }: { t: Texts }) {
           name="password"
           type={show ? "text" : "password"}
           autoComplete="current-password"
+          // With "Show" on, phones would otherwise capitalise or autocorrect the password
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder={t.password}
           required
           autoFocus
