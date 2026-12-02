@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -28,6 +29,14 @@ export default function SiteLayout({ children, modal }: LayoutProps<"/">) {
         <SiteMobileBar />
       </Suspense>
       <Suspense fallback={null}>{modal}</Suspense>
+      {/* Visitor stats (Cloudflare Web Analytics: no cookies, no banner needed). Not on the admin. */}
+      {process.env.NODE_ENV === "production" && (
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "c45f8f97b3444c5f98ddf6c2591ad156"}'
+          strategy="afterInteractive"
+        />
+      )}
     </div>
   );
 }
