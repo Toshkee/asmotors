@@ -5,7 +5,8 @@ import { type SaveState, addCar, removeCar, saveCar } from "./actions";
 import { PhotoManager, usePhotos } from "./PhotoManager";
 import { Sheet } from "@/components/Sheet";
 import { type Texts, fmt } from "@/lib/admin-i18n";
-import { BODIES, DRIVETRAINS, FUELS, STATUSES, TRANSMISSIONS, type Car, type Status, statusOf } from "@/lib/cars";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
+import { BODIES, DRIVETRAINS, FUELS, STATUSES, TRANSMISSIONS, type Car, type Status, type StripItem, statusOf } from "@/lib/cars";
 
 const num = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString("de-DE"));
 
@@ -13,7 +14,20 @@ const num = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString
  * Add a car (no `car`) or edit one. Change anything, then Save (one button, always
  * at the bottom of the screen). Leaving with unsaved changes asks first.
  */
-export function CarForm({ car, makes, added, t }: { car?: Car; makes: string[]; added?: boolean; t: Texts }) {
+export function CarForm({
+  car,
+  makes,
+  strip,
+  added,
+  t,
+}: {
+  car?: Car;
+  makes: string[];
+  /** The Featured strip in its current order */
+  strip: StripItem[];
+  added?: boolean;
+  t: Texts;
+}) {
   const [action] = useState(() => (car ? saveCar.bind(null, car.slug) : addCar));
   const [state, dispatch, saving] = useActionState<SaveState, FormData>(action, {});
   const [, startTransition] = useTransition();
@@ -115,6 +129,9 @@ export function CarForm({ car, makes, added, t }: { car?: Car; makes: string[]; 
           </div>
           <p className="mt-3 text-sm text-mute">{t.statusHints[status]}</p>
         </fieldset>
+
+        {/* Sold cars leave the strip, so the choice is only offered for cars for sale or coming */}
+        {status !== "sold" && <FeaturedPicker car={car} strip={strip} onMove={changed} t={t} />}
 
         <Section title={t.sectionPrice}>
           <Field label={t.price} name="price" error={err.price} hint={t.priceHint}>
@@ -261,6 +278,88 @@ const inputProps = (name: string, error?: string) => ({
   "aria-invalid": error ? true : undefined,
   "aria-describedby": error ? `${name}-error` : undefined,
 });
+
+/**
+ * "Featured" switch: puts the car in the big photos at the top of the site (with its cover
+ * photo). When on, shows the strip's order with this car in it, and arrows to move it.
+ */
+function FeaturedPicker({ car, strip, onMove, t }: { car?: Car; strip: StripItem[]; onMove: () => void; t: Texts }) {
+  const index = car ? strip.findIndex((s) => s.slug === car.slug) : -1;
+  const [on, setOn] = useState(index >= 0);
+  // Place from 1. A car newly added to the strip goes first
+  const [place, setPlace] = useState(index >= 0 ? index + 1 : 1);
+  const others = strip.filter((s) => s.slug !== car?.slug);
+  const order = [...others];
+  order.splice(place - 1, 0, { slug: "", name: car ? `${car.make} ${car.model}` : t.thisCar });
+  const move = (to: number) => {
+    setPlace(to);
+    onMove();
+  };
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line bg-panel p-4">
+      <label className="flex cursor-pointer items-center gap-4">
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">{t.featured}</span>
+          <span className="block text-sm text-mute">{on ? t.featuredOn : t.featuredOff}</span>
+        </span>
+        <input
+          type="checkbox"
+          name="featured"
+          checked={on}
+          onChange={(e) => setOn(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden
+          className="relative h-8 w-[52px] shrink-0 rounded-full bg-white/15 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"
+        />
+      </label>
+
+      {on && (
+        <div className="mt-4 border-t border-line pt-4">
+          <input type="hidden" name="featuredPos" value={place} />
+          <p className="text-xs font-semibold tracking-[0.16em] text-mute uppercase">{t.featuredOrder}</p>
+          <ol className="mt-2 space-y-1">
+            {order.map((s, i) => (
+              <li
+                key={s.slug || "this"}
+                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm ${
+                  s.slug ? "text-white/60" : "bg-white font-medium text-ink"
+                }`}
+              >
+                <span className="w-4 shrink-0 text-center tabular-nums">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                {!s.slug && (
+                  <span className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => move(place - 1)}
+                      disabled={place === 1}
+                      aria-label={t.moveUp}
+                      className="grid size-8 place-items-center rounded-full bg-ink/10 transition disabled:opacity-30"
+                    >
+                      <ArrowLeft width={16} height={16} className="rotate-90" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => move(place + 1)}
+                      disabled={place > others.length}
+                      aria-label={t.moveDown}
+                      className="grid size-8 place-items-center rounded-full bg-ink/10 transition disabled:opacity-30"
+                    >
+                      <ArrowRight width={16} height={16} className="rotate-90" />
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

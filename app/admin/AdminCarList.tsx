@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
 import { type Texts, fmt } from "@/lib/admin-i18n";
-import { type Car, type Status, brandsOf, coverOf, statusOf } from "@/lib/cars";
+import { type Car, type Status, brandsOf, coverOf, featuredOf, statusOf } from "@/lib/cars";
 
 type Filter = "all" | Status;
 
@@ -15,6 +15,8 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [brand, setBrand] = useState<string | null>(null);
   const brands = useMemo(() => brandsOf(cars), [cars]);
+  // Place in the Featured strip (1, 2, 3...) by car
+  const strip = useMemo(() => new Map(featuredOf(cars).map((c, i) => [c.slug, i + 1])), [cars]);
   // Counts follow the brand picked, so "Sold 2" means sold cars of that brand
   const ofBrand = brand ? cars.filter((c) => c.make === brand) : cars;
   const counted = (s: Status) => ofBrand.filter((c) => statusOf(c) === s).length;
@@ -98,7 +100,7 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
         <ul className="mt-4 space-y-2">
           {shown.map((car) => (
             <li key={car.slug}>
-              <CarRow car={car} t={t} />
+              <CarRow car={car} place={strip.get(car.slug)} t={t} />
             </li>
           ))}
         </ul>
@@ -111,7 +113,7 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
   );
 }
 
-function CarRow({ car, t }: { car: Car; t: Texts }) {
+function CarRow({ car, place, t }: { car: Car; place?: number; t: Texts }) {
   const cover = coverOf(car);
   return (
     <Link
@@ -128,6 +130,14 @@ function CarRow({ car, t }: { car: Car; t: Texts }) {
             quality={60}
             className={`object-cover ${car.sold ? "grayscale" : ""}`}
           />
+        )}
+        {place && (
+          <span
+            title={`${t.featured} ${place}`}
+            className="absolute top-1 left-1 flex h-5 items-center gap-0.5 rounded-full bg-brand px-1.5 text-[10px] font-semibold tabular-nums"
+          >
+            ★ {place}
+          </span>
         )}
       </div>
       <div className="min-w-0 flex-1">

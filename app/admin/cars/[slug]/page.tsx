@@ -4,7 +4,7 @@ import { BackLink } from "../../BackLink";
 import { CarForm } from "../../CarForm";
 import { adminTexts } from "@/lib/admin-lang";
 import { requireAdmin } from "@/lib/auth";
-import { brandsOf } from "@/lib/cars";
+import { brandsOf, stripOf } from "@/lib/cars";
 import { getCars } from "@/lib/db";
 
 export const metadata = { title: "Edit car" };
@@ -28,7 +28,13 @@ async function Editor({
   return (
     <>
       <BackLink label={t.allCars} />
-      <CarForm car={car} makes={brandsOf(cars).map((b) => b.make)} added={added === "1"} t={t} />
+      <CarForm
+        car={car}
+        makes={brandsOf(cars).map((b) => b.make)}
+        strip={stripOf(cars)}
+        added={added === "1"}
+        t={t}
+      />
     </>
   );
 }

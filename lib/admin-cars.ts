@@ -24,6 +24,8 @@ export type CarFields = {
   price: number | null;
   sold: boolean;
   coming: boolean;
+  /** Place in the Featured strip, from 1; null = not in it */
+  featured: number | null;
 };
 
 /** A photo as the form sends it: its storage key (1080px original) and tiny preview */
@@ -112,6 +114,11 @@ export function parseCarForm(
     price: number("price", 1, 100_000_000, true),
     sold: status === "sold",
     coming: status === "coming",
+    // Sold cars leave the strip. Any place past the end means "last"
+    featured:
+      form.get("featured") === "on" && status !== "sold"
+        ? Math.min(Math.max(1, Number.parseInt(String(form.get("featuredPos") ?? ""), 10) || 1), 100)
+        : null,
   };
   return Object.keys(errors).length ? { errors } : { data, photos };
 }
@@ -207,6 +214,33 @@ const carValues = (c: CarFields) =>
   [c.make, c.model, c.trim, c.year, c.km, c.hp, c.engine, c.fuel, c.transmission, c.drivetrain, c.body, c.color,
     c.price, c.sold ? 1 : 0, c.coming ? 1 : 0] as const;
 
+/** Default crop for the strip's wide photos (the cars sit a little below the middle of the cover) */
+const FEATURED_CROP = "center 60%";
+
+/**
+ * Puts the car at its place in the Featured strip (or takes it out) and numbers the
+ * strip 0, 1, 2... again, so the order never has gaps or ties.
+ */
+async function featuredRows(env: CloudflareEnv, slug: string, place: number | null) {
+  const strip = (
+    await env.DB.prepare("SELECT slug FROM cars WHERE featured_rank IS NOT NULL AND slug != ? ORDER BY featured_rank")
+      .bind(slug)
+      .all<{ slug: string }>()
+  ).results.map((r) => r.slug);
+  if (place !== null) strip.splice(Math.min(place - 1, strip.length), 0, slug);
+  return [
+    ...(place === null
+      ? [env.DB.prepare("UPDATE cars SET featured_rank = NULL WHERE slug = ?").bind(slug)]
+      : [
+          env.DB.prepare("UPDATE cars SET featured_position = COALESCE(featured_position, ?) WHERE slug = ?").bind(
+            FEATURED_CROP,
+            slug,
+          ),
+        ]),
+    ...strip.map((s, i) => env.DB.prepare("UPDATE cars SET featured_rank = ? WHERE slug = ?").bind(i, s)),
+  ];
+}
+
 export type WriteResult = { ok: true; slug: string } | { ok: false; error: "gone" | "photosMissing" };
 
 /** Saves the details and the photo list (order = display order, first = cover) */
@@ -222,6 +256,7 @@ export async function updateCar(slug: string, c: CarFields, photos: PhotoInput[]
        WHERE slug = ?`,
     ).bind(...carValues(c), slug),
     ...photoRows(env, slug, photos),
+    ...(await featuredRows(env, slug, c.featured)),
   ]);
   if (res.meta.changes !== 1) return { ok: false, error: "gone" };
   await deletePhotoFiles(check.removed).catch(() => {}); // a leftover file would be harmless
@@ -264,6 +299,7 @@ export async function createCar(c: CarFields, photos: PhotoInput[]): Promise<Wri
          price, sold, coming, slug, listed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(...carValues(c), slug, today),
     ...photoRows(env, slug, photos),
+    ...(await featuredRows(env, slug, c.featured)),
   ]);
   return { ok: true, slug };
 }

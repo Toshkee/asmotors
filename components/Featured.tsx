@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "./icons";
-import type { Car } from "@/lib/cars";
+import { type Car, featuredOf } from "@/lib/cars";
 import { type SiteTexts, kmText } from "@/lib/i18n";
 
 /** Swipeable "Featured" strip at the top: big photos, next slide peeks in. */
 export function Featured({ cars, t }: { cars: Car[]; t: SiteTexts }) {
-  const items = cars
-    .filter((c) => c.featured && !c.sold)
-    .sort((a, b) => a.featured!.rank - b.featured!.rank);
+  const items = featuredOf(cars);
   if (!items.length) return null;
   return (
     <section aria-label={t.featuredAria}>

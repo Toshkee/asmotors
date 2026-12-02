@@ -59,6 +59,15 @@ export const statusOf = (car: Car): Status => (car.sold ? "sold" : car.coming ? 
 export const byListing = (a: Car, b: Car) =>
   Number(!!a.sold) - Number(!!b.sold) || b.listed.localeCompare(a.listed);
 
+/** The Featured strip in order (sold cars aren't shown in it) */
+export const featuredOf = (cars: Car[]) =>
+  cars.filter((c) => c.featured && !c.sold).sort((a, b) => a.featured!.rank - b.featured!.rank);
+
+/** The strip's order as the admin form shows it */
+export type StripItem = { slug: string; name: string };
+export const stripOf = (cars: Car[]): StripItem[] =>
+  featuredOf(cars).map((c) => ({ slug: c.slug, name: `${c.make} ${c.model}` }));
+
 /** Brands with how many cars each, most cars first */
 export const brandsOf = (cars: Car[]) =>
   Array.from(new Set(cars.map((c) => c.make)))

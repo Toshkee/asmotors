@@ -3,7 +3,7 @@ import { BackLink } from "../../BackLink";
 import { CarForm } from "../../CarForm";
 import { adminTexts } from "@/lib/admin-lang";
 import { requireAdmin } from "@/lib/auth";
-import { brandsOf } from "@/lib/cars";
+import { brandsOf, stripOf } from "@/lib/cars";
 import { getCars } from "@/lib/db";
 
 export const metadata = { title: "Add a car" };
@@ -22,7 +22,7 @@ async function NewCar() {
   return (
     <>
       <BackLink label={t.allCars} />
-      <CarForm makes={brandsOf(cars).map((b) => b.make)} t={t} />
+      <CarForm makes={brandsOf(cars).map((b) => b.make)} strip={stripOf(cars)} t={t} />
     </>
   );
 }
