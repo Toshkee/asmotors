@@ -9,8 +9,9 @@
     { "pattern": "as-motors.co", "custom_domain": true },
     { "pattern": "www.as-motors.co", "custom_domain": true }
   ],
-  // Keep the asmotors.tosiicp.workers.dev test link working too
-  "workers_dev": true,
+  // Only reachable on the domain above (no workers.dev link or preview URLs)
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

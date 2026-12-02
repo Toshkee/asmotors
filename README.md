@@ -33,7 +33,7 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
   (`photos/<id>.webp`). Order, cover and removals are saved with the car; removed photos'
   files are deleted.
 - Locally everything runs on your Mac (`.wrangler/state`).
-- **Live**: https://as-motors.co (also https://asmotors.tosiicp.workers.dev), deployed with
+- **Live**: https://as-motors.co, deployed with
   `npm run deploy`. The live database
   and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
   real edits are made there: it resets them to the 34 starting cars.
