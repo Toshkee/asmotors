@@ -36,7 +36,7 @@ export type Car = {
   /** Price in EUR, or null for "price on request" */
   price: number | null;
   listed: string;
-  /** Sold cars stay listed (greyed out with a stamp), like autoprestige.me */
+  /** Sold cars stay listed, at the end, with "Sold" under the photo */
   sold?: boolean;
   /** On its way to the showroom: listed with a "Coming soon" badge (never sold at the same time) */
   coming?: boolean;

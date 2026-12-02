@@ -1,5 +1,5 @@
 import { ShareCar } from "./ShareCar";
-import { CarCard, SoldStamp } from "./CarCard";
+import { CarCard } from "./CarCard";
 import { Gallery } from "./Gallery";
 import Link from "next/link";
 import { ArrowLeft, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
@@ -82,7 +82,7 @@ export function CarDetails({
             : "lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)] lg:items-start lg:gap-10"
         }
       >
-        <div className={`relative ${car.sold ? "grayscale" : ""}`}>
+        <div className="relative">
           <Gallery photos={photos} alt={title} lang={lang} twoUp={!sheet} />
           {!sheet && (
             <Link
@@ -91,11 +91,6 @@ export function CarDetails({
             >
               <ArrowLeft width={16} height={16} /> {t.backAll}
             </Link>
-          )}
-          {car.sold && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-full lg:h-[calc(100%-5.75rem)]">
-              <SoldStamp label={t.soldStamp} />
-            </div>
           )}
           {/* Same label as on the card. On the phone page it sits under the "All cars" button */}
           {car.coming && (

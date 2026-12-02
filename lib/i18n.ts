@@ -64,7 +64,6 @@ const en = {
   sortHp: "Most HP",
   // a car
   sold: "Sold",
-  soldStamp: "Sold",
   comingSoon: "Coming soon",
   priceOnRequest: "Price on request",
   priceOnRequestShort: "On request",
@@ -191,7 +190,6 @@ const al: SiteTexts = {
   sortKm: "Më pak km",
   sortHp: "Më shumë fuqi",
   sold: "E shitur",
-  soldStamp: "Shitur",
   comingSoon: "Së shpejti",
   priceOnRequest: "Informohuni mbi çmimin",
   priceOnRequestShort: "Informohuni mbi çmimin",

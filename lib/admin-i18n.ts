@@ -76,7 +76,7 @@ const en = {
   statusHints: {
     sale: "Shown normally on the site.",
     coming: "On its way: shown with a COMING SOON badge. Switch it to For sale when it arrives.",
-    sold: "Shown greyed out with a SOLD stamp, at the end of the list.",
+    sold: "Shown with “Sold” under the photo, at the end of the list.",
   } as Record<Status, string>,
   sectionPrice: "Price",
   sectionCar: "The car",
@@ -217,7 +217,7 @@ const al: Texts = {
   statusHints: {
     sale: "Shfaqet normalisht në faqe.",
     coming: "Është në rrugë: shfaqet me shenjën SË SHPEJTI. Kaloje në «Në shitje» kur të mbërrijë.",
-    sold: "Shfaqet gri me vulën SHITUR, në fund të listës.",
+    sold: "Shfaqet me shënimin «E shitur» poshtë fotos, në fund të listës.",
   },
   sectionPrice: "Çmimi",
   sectionCar: "Makina",

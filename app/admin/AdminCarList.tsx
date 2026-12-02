@@ -128,7 +128,7 @@ function CarRow({ car, place, t }: { car: Car; place?: number; t: Texts }) {
             fill
             sizes="58px"
             quality={60}
-            className={`object-cover ${car.sold ? "grayscale" : ""}`}
+            className="object-cover"
           />
         )}
         {place && (

@@ -36,7 +36,7 @@ export function CarCard({
           preload={preload}
           placeholder={cover.blur ? "blur" : "empty"}
           blurDataURL={cover.blur}
-          className={`object-cover transition duration-500 group-hover:scale-[1.03] ${car.sold ? "grayscale" : ""}`}
+          className={`object-cover transition duration-500 group-hover:scale-[1.03]`}
         />}
         {car.coming ? (
           <span className="absolute top-2.5 left-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wider text-ink uppercase shadow-sm shadow-black/30 lg:top-3 lg:left-3 lg:px-2.5 lg:py-1 lg:text-[11px]">
@@ -51,7 +51,6 @@ export function CarCard({
             {isNew(car) ? t.isNew : t.isUsed}
           </span>
         )}
-        {car.sold && <SoldStamp label={t.soldStamp} />}
       </div>
 
       <div className="flex flex-1 flex-col p-3 lg:p-4">
@@ -68,19 +67,16 @@ export function CarCard({
             {car.year} · {kmText(t, car.km)}
             <span className="hidden xl:inline"> · {car.hp} {t.hp}</span>
           </span>
-          <span className={`shrink-0 font-medium ${car.sold ? "text-brand" : ""}`}>
-            {priceText(t, car, true)}
-          </span>
+          {/* Sold: said here, under the photo (the photo itself stays as it is) */}
+          {car.sold ? (
+            <span className="w-fit shrink-0 rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase lg:text-[11px]">
+              {t.sold}
+            </span>
+          ) : (
+            <span className="shrink-0 font-medium">{priceText(t, car, true)}</span>
+          )}
         </div>
       </div>
     </Link>
-  );
-}
-
-export function SoldStamp({ label }: { label: string }) {
-  return (
-    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full bg-brand px-5 py-2 text-sm font-bold tracking-[0.3em] uppercase shadow-lg shadow-black/40">
-      {label}
-    </span>
   );
 }
