@@ -88,6 +88,16 @@ export function CarDetails({
               <SoldStamp label={t.soldStamp} />
             </div>
           )}
+          {/* Same label as on the card. On the phone page it sits under the "All cars" button */}
+          {car.coming && (
+            <span
+              className={`pointer-events-none absolute left-3 z-10 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold tracking-wider text-ink uppercase shadow-sm shadow-black/30 lg:top-4 lg:left-4 ${
+                sheet ? "top-3" : "top-16"
+              }`}
+            >
+              {t.comingSoon}
+            </span>
+          )}
         </div>
 
         <div className={`px-gutter pt-5 lg:px-0 lg:pt-0 ${sheet ? "pb-4 lg:pr-12" : "lg:sticky lg:top-24"}`}>
