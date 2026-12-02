@@ -17,3 +17,7 @@ export const site = {
 export function waLink(text?: string) {
   return `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
+
+/** The public address of the site (social share images, sitemap). SITE_URL overrides it. */
+export const SITE_URL =
+  process.env.SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://as-motors.co" : "http://localhost:3000");

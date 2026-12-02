@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Inter, Michroma } from "next/font/google";
 import Script from "next/script";
 import { introScript } from "@/components/Intro";
@@ -14,13 +15,7 @@ const michroma = Michroma({
 });
 
 export const metadata: Metadata = {
-  // Set SITE_URL to the real domain when deploying (used for social share images)
-  metadataBase: new URL(
-    process.env.SITE_URL ??
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : "http://localhost:3000"),
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "AS Motors – Curated Selection of Premium Cars | Tirana",
     template: "%s | AS Motors Tirana",

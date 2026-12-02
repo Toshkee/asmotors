@@ -33,8 +33,9 @@ npm run preview      # the Cloudflare version, locally: http://localhost:8787
   (`photos/<id>.webp`). Order, cover and removals are saved with the car; removed photos'
   files are deleted.
 - Locally everything runs on your Mac (`.wrangler/state`).
-- **Test link**: https://asmotors.tosiicp.workers.dev (`npm run deploy`). The live database
+- **Live**: https://as-motors.co (also https://asmotors.tosiicp.workers.dev), deployed with
+  `npm run deploy`. The live database
   and bucket were filled once with `npm run db:seed -- --remote`. Don't re-run that once
   real edits are made there: it resets them to the 34 starting cars.
-- Hosting: `main` is live on Vercel; the `cloudflare` branch runs on Cloudflare Workers
-  through the OpenNext adapter (`wrangler.jsonc`, `open-next.config.ts`).
+- Hosting: Cloudflare Workers through the OpenNext adapter (`wrangler.jsonc`,
+  `open-next.config.ts`). Vercel deploys are switched off in `vercel.json`.
