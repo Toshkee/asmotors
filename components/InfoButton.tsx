@@ -4,10 +4,13 @@ import { useState } from "react";
 import { Logo } from "./Logo";
 import { Sheet } from "./Sheet";
 import { InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
+import { SITE_TEXTS } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { site, waLink } from "@/lib/site";
 
 /** "i" button in the header: contact & showroom info in a sheet, no separate page. */
-export function InfoButton() {
+export function InfoButton({ lang }: { lang: Lang }) {
+  const t = SITE_TEXTS[lang];
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -15,27 +18,27 @@ export function InfoButton() {
         type="button"
         onClick={() => setOpen(true)}
         className="grid size-10 place-items-center rounded-full border border-line bg-panel text-[15px] font-semibold transition hover:border-white/25"
-        aria-label="Contact and showroom info"
+        aria-label={t.infoAria}
       >
         i
       </button>
       {open && (
-        <Sheet label="Contact AS Motors" onClose={() => setOpen(false)}>
+        <Sheet label={t.contactTitle} closeLabel={t.close} onClose={() => setOpen(false)}>
           <div className="px-gutter pt-4 pb-6 lg:p-8">
             <Logo className="text-[18px]" />
-            <p className="mt-2 text-sm text-mute">{site.tagline}</p>
+            <p className="mt-2 text-sm text-mute">{t.tagline}</p>
             <div className="mt-6 grid gap-2.5">
-              <Row href={site.maps} icon={<PinIcon />} label="Showroom">
+              <Row href={site.maps} icon={<PinIcon />} label={t.showroom}>
                 {site.street}
                 <span className="block text-mute">
-                  {site.landmark}, {site.city}
+                  {t.landmark}, {t.city}
                 </span>
               </Row>
-              <Row href={site.phoneHref} icon={<PhoneIcon />} label="Call">
+              <Row href={site.phoneHref} icon={<PhoneIcon />} label={t.call}>
                 {site.phone}
               </Row>
-              <Row href={waLink("Hi AS Motors!")} icon={<WhatsAppIcon />} label="WhatsApp">
-                Message us
+              <Row href={waLink(t.waHi)} icon={<WhatsAppIcon />} label="WhatsApp">
+                {t.messageUs}
               </Row>
               <Row href={site.instagram} icon={<InstagramIcon />} label="Instagram">
                 {site.instagramHandle}

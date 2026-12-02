@@ -3,7 +3,8 @@ import {
   PDFDocument, PDFName, PDFString, StandardFonts, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb,
   type PDFFont, type PDFImage, type PDFPage,
 } from "pdf-lib";
-import { type Car, formatKm, formatPrice, isNew, titleOf } from "../cars.ts";
+import { type Car, titleOf } from "../cars.ts";
+import { type SiteTexts, choiceText, colorText, conditionText, kmText, priceText } from "../i18n.ts";
 import { site } from "../site.ts";
 
 const W = 595.28; // A4 in points
@@ -25,8 +26,11 @@ export async function carPdf({
   url,
   logo,
   photos,
+  t,
 }: {
   car: Car;
+  /** Texts in the language the site is shown in */
+  t: SiteTexts;
   /** Full link to the car on the site */
   url: string;
   logo: Blob;
@@ -56,7 +60,7 @@ export async function carPdf({
   page.drawImage(logoImg, { x: M, y: at(29 + logoH), width: (logoImg.width / logoImg.height) * logoH, height: logoH });
   const phoneW = bold.widthOfTextAtSize(site.phone, 11);
   write(site.phone, W - M - phoneW, 37, 11, bold, rgb(1, 1, 1));
-  const tag = "Curated selection of premium cars · Tirana";
+  const tag = t.pdfTag;
   write(tag, W - M - regular.widthOfTextAtSize(tag, 8.5), 52, 8.5, regular, rgb(0.62, 0.62, 0.66));
 
   // Title
@@ -75,24 +79,24 @@ export async function carPdf({
   const cx = M + coverW + 18;
   const cw = W - M - cx;
   page.drawRectangle({ x: cx, y: at(bodyTop + 72), width: cw, height: 72, color: panel });
-  write("PRICE", cx + 14, bodyTop + 20, 8, bold, mute);
-  write(formatPrice(car), cx + 14, bodyTop + 44, 17, bold, car.sold ? red : text);
+  write(t.pdfPrice, cx + 14, bodyTop + 20, 8, bold, mute);
+  write(priceText(t, car), cx + 14, bodyTop + 44, 17, bold, car.sold ? red : text);
   write(
-    car.sold ? "Sold. Ask us about a similar car." : "Message us for the price and availability.",
+    car.sold ? t.pdfSoldNote : t.priceNote,
     cx + 14, bodyTop + 60, 8.5, regular, mute,
   );
 
   const specs: [string, string][] = [
-    ["Year", String(car.year)],
-    ["Mileage", formatKm(car.km)],
-    ["Power", `${car.hp} HP`],
-    ["Engine", car.engine],
-    ["Fuel", car.fuel],
-    ["Gearbox", car.transmission],
-    ["Drive", car.drivetrain],
-    ["Body", car.body],
-    ["Colour", car.color],
-    ["Condition", car.km === null ? "Ask us" : isNew(car) ? "New" : "Used"],
+    [t.year, String(car.year)],
+    [t.mileage, kmText(t, car.km)],
+    [t.power, `${car.hp} ${t.hp}`],
+    [t.engine, car.engine],
+    [t.fuel, choiceText(t, car.fuel)],
+    [t.gearbox, choiceText(t, car.transmission)],
+    [t.drive, choiceText(t, car.drivetrain)],
+    [t.body, choiceText(t, car.body)],
+    [t.colour, colorText(t, car.color)],
+    [t.condition, conditionText(t, car)],
   ];
   const rowH = (coverH - 72 - 14) / specs.length;
   specs.forEach(([k, v], i) => {
@@ -114,9 +118,9 @@ export async function carPdf({
   // Footer: address, contact and a clickable link to the car
   const ft = 742;
   page.drawLine({ start: { x: M, y: at(ft) }, end: { x: W - M, y: at(ft) }, thickness: 0.5, color: line });
-  write(`AS MOTORS · ${site.street}, ${site.landmark}, ${site.city}`, M, ft + 18, 8.5, regular, mute);
-  write(`Call / WhatsApp ${site.phone} · Instagram ${site.instagramHandle}`, M, ft + 32, 8.5, regular, mute);
-  const linkText = fit(`View online: ${url}`, bold, 9.5, W - 2 * M);
+  write(`AS MOTORS · ${site.street}, ${t.landmarkInline}, ${t.city}`, M, ft + 18, 8.5, regular, mute);
+  write(`${t.pdfContact} ${site.phone} · Instagram ${site.instagramHandle}`, M, ft + 32, 8.5, regular, mute);
+  const linkText = fit(`${t.pdfViewOnline} ${url}`, bold, 9.5, W - 2 * M);
   write(linkText, M, ft + 50, 9.5, bold, red);
   const lw = bold.widthOfTextAtSize(linkText, 9.5);
   const annot = pdf.context.register(

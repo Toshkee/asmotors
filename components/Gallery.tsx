@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, CloseIcon, ExpandIcon } from "./icons";
+import { SITE_TEXTS, type SiteTexts, fmt } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { lockScroll } from "@/lib/scroll-lock";
 
 type Photo = { src: string; blur?: string };
@@ -15,14 +17,17 @@ type Photo = { src: string; blur?: string };
 export function Gallery({
   photos,
   alt,
+  lang,
   twoUp = true,
 }: {
   photos: Photo[];
   alt: string;
+  lang: Lang;
   /** Desktop: show two photos side by side (full page) or one (inside the pop-up) */
   twoUp?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const t = SITE_TEXTS[lang];
   const [index, setIndex] = useState(0);
   const [full, setFull] = useState(false);
   const controls = useRef<HTMLDivElement>(null);
@@ -85,7 +90,7 @@ export function Gallery({
             data-i={i}
             onClick={() => setFull(true)}
             className={`relative aspect-[4/5] w-full shrink-0 snap-start overflow-hidden bg-panel-2 lg:rounded-2xl ${twoUp ? "lg:w-[calc(50%-4px)]" : ""}`}
-            aria-label={`Open photo ${i + 1} of ${photos.length}`}
+            aria-label={fmt(t.openPhoto, { i: i + 1, n: photos.length })}
           >
             {/* The whole photo is shown (landscape ones aren't cropped); the space around it
                 is filled with a blurred, darkened copy. Also stands in while the photo loads. */}
@@ -98,7 +103,7 @@ export function Gallery({
             )}
             <Image
               src={p.src}
-              alt={`${alt} – photo ${i + 1}`}
+              alt={fmt(t.photoAlt, { alt, i: i + 1 })}
               fill
               sizes={twoUp ? "(min-width: 1024px) 30vw, 100vw" : "(min-width: 1024px) 34vw, 100vw"}
               quality={75}
@@ -127,9 +132,10 @@ export function Gallery({
 
       {/* Desktop controls */}
       <div className="hidden lg:block">
-        <NavButton side="left" disabled={index === 0} onClick={() => go(Math.max(0, index - 1))} />
+        <NavButton side="left" label={t.prevPhoto} disabled={index === 0} onClick={() => go(Math.max(0, index - 1))} />
         <NavButton
           side="right"
+          label={t.nextPhoto}
           disabled={index >= photos.length - (twoUp ? 2 : 1)}
           onClick={() => go(Math.min(photos.length - 1, index + 1))}
         />
@@ -142,7 +148,7 @@ export function Gallery({
               className={`relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${
                 i === index ? "border-brand" : "border-transparent opacity-60 hover:opacity-100"
               }`}
-              aria-label={`Show photo ${i + 1}`}
+              aria-label={fmt(t.showPhoto, { i: i + 1 })}
             >
               <Image src={p.src} alt="" fill sizes="64px" quality={60} className="object-cover" />
             </button>
@@ -153,7 +159,7 @@ export function Gallery({
       {/* Portal: the pop-up panel is transformed, which would box a fixed element inside it */}
       {full &&
         createPortal(
-          <Lightbox photos={photos} alt={alt} start={index} onClose={() => setFull(false)} />,
+          <Lightbox photos={photos} alt={alt} t={t} start={index} onClose={() => setFull(false)} />,
           document.body,
         )}
     </div>
@@ -162,10 +168,12 @@ export function Gallery({
 
 function NavButton({
   side,
+  label,
   disabled,
   onClick,
 }: {
   side: "left" | "right";
+  label: string;
   disabled: boolean;
   onClick: () => void;
 }) {
@@ -174,7 +182,7 @@ function NavButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={side === "left" ? "Previous photo" : "Next photo"}
+      aria-label={label}
       className={`absolute top-[calc(50%-2.5rem)] grid size-11 place-items-center rounded-full bg-black/60 backdrop-blur transition hover:bg-black/80 disabled:opacity-0 ${
         side === "left" ? "left-3" : "right-3"
       }`}
@@ -187,11 +195,13 @@ function NavButton({
 function Lightbox({
   photos,
   alt,
+  t,
   start,
   onClose,
 }: {
   photos: Photo[];
   alt: string;
+  t: SiteTexts;
   start: number;
   onClose: () => void;
 }) {
@@ -202,13 +212,13 @@ function Lightbox({
   }, [start]);
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black" role="dialog" aria-modal aria-label={`${alt} photos`}>
+    <div className="fixed inset-0 z-[60] bg-black" role="dialog" aria-modal aria-label={fmt(t.photosOf, { alt })}>
       <div ref={ref} className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto">
         {photos.map((p, i) => (
           <div key={p.src} className="relative h-full w-full shrink-0 snap-center">
             <Image
               src={p.src}
-              alt={`${alt} – photo ${i + 1}`}
+              alt={fmt(t.photoAlt, { alt, i: i + 1 })}
               fill
               sizes="100vw"
               quality={75}
@@ -221,7 +231,7 @@ function Lightbox({
         type="button"
         onClick={onClose}
         className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 grid size-11 place-items-center rounded-full bg-white/10 backdrop-blur"
-        aria-label="Close photos"
+        aria-label={t.closePhotos}
       >
         <CloseIcon />
       </button>

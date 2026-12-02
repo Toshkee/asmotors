@@ -6,6 +6,8 @@ import { CarCard } from "./CarCard";
 import { Sheet } from "./Sheet";
 import { CloseIcon, SearchIcon, WhatsAppIcon } from "./icons";
 import { type Body, type Car, byListing } from "@/lib/cars";
+import { SITE_TEXTS, choiceText, count, fmt } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { waLink } from "@/lib/site";
 
 type Item = { car: Car };
@@ -13,14 +15,12 @@ type Sort = "newest" | "year" | "km" | "hp";
 type Condition = "All" | "New" | "Used";
 
 const BODY_ORDER: Body[] = ["SUV", "Sedan", "Estate", "Coupe", "Convertible", "Hatchback", "Crossover", "Van"];
-const sorts: { id: Sort; label: string }[] = [
-  { id: "newest", label: "Newest" },
-  { id: "year", label: "Year" },
-  { id: "km", label: "Lowest km" },
-  { id: "hp", label: "Most HP" },
-];
+const SORTS = ["newest", "year", "km", "hp"] as const;
 
-export function InventoryBrowser({ items }: { items: Item[] }) {
+export function InventoryBrowser({ items, lang }: { items: Item[]; lang: Lang }) {
+  const t = SITE_TEXTS[lang];
+  const sortLabel: Record<Sort, string> = { newest: t.sortNewest, year: t.sortYear, km: t.sortKm, hp: t.sortHp };
+  const cars = (n: number) => count(n, t.carOne, t.carMany);
   const params = useSearchParams();
   // Brand lives in the URL (?brand=Ferrari): shareable, and the brand tiles above can set it.
   // Native history updates keep it instant (no server round-trip); useSearchParams follows them.
@@ -86,7 +86,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
       <div className="bleed sticky top-14 z-30 border-b border-line bg-ink/90 py-2.5 backdrop-blur-xl lg:top-16 lg:py-3">
         <div className="flex gap-2">
           <label className="relative flex-1">
-            <span className="sr-only">Search cars</span>
+            <span className="sr-only">{t.searchCars}</span>
             <SearchIcon
               className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute"
               width={18}
@@ -96,14 +96,14 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              placeholder="Search, e.g. Q5, Defender"
+              placeholder={t.searchPlaceholder}
               className="h-11 w-full rounded-full border border-line bg-panel pr-10 pl-10 text-[16px] [&::-webkit-search-cancel-button]:hidden placeholder:text-mute focus:border-white/30 focus:outline-none"
             />
             {q && (
               <button
                 type="button"
                 onClick={() => setQ("")}
-                aria-label="Clear search"
+                aria-label={t.clearSearch}
                 className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-mute hover:text-white"
               >
                 <CloseIcon width={16} height={16} />
@@ -116,7 +116,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
             className="relative flex h-11 items-center gap-2 rounded-full border border-line bg-panel px-4 text-[15px] transition hover:border-white/25"
           >
             <FilterIcon />
-            <span className="hidden sm:inline">Filters</span>
+            <span className="hidden sm:inline">{t.filters}</span>
             {activeFilters > 0 && (
               <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] font-semibold">
                 {activeFilters}
@@ -139,7 +139,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
                   : "border-line bg-panel text-white/85 hover:border-white/25"
               }`}
             >
-              {b.make === "All" ? "All cars" : b.make}
+              {b.make === "All" ? t.allCars : b.make}
               <span
                 className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold ${
                   brand === b.make ? "bg-brand text-white" : "bg-panel-2 text-brand"
@@ -154,7 +154,7 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
 
       {shown.length !== items.length && shown.length > 0 ? (
         <p className="mt-4 text-sm text-mute" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "car" : "cars"}
+          {cars(shown.length)}
           {brand !== "All" ? ` · ${brand}` : ""}
         </p>
       ) : null}
@@ -167,25 +167,25 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
         >
           {shown.map(({ car }, i) => (
             <div key={car.slug} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <CarCard car={car} preload={i < 2} />
+              <CarCard car={car} t={t} preload={i < 2} />
             </div>
           ))}
         </div>
       ) : (
         <div className="mt-4 rounded-3xl border border-line bg-panel px-6 py-8 text-center">
-          <p className="font-display text-lg">No cars match{q.trim() ? ` “${q.trim()}”` : ""}</p>
+          <p className="font-display text-lg">{q.trim() ? fmt(t.noMatchQ, { q: q.trim() }) : t.noMatch}</p>
           <p className="mx-auto mt-2 max-w-xs text-sm text-mute">
-            Looking for something specific? We can source it for you.
+            {t.sourceIt}
           </p>
           <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
             <a
-              href={waLink(`Hi AS Motors, I'm looking for ${q.trim() || "a specific car"}. Can you help?`)}
+              href={waLink(fmt(t.waLooking, { q: q.trim() || t.aSpecificCar }))}
               className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-medium"
             >
-              <WhatsAppIcon width={18} height={18} /> Ask us on WhatsApp
+              <WhatsAppIcon width={18} height={18} /> {t.askWhatsApp}
             </a>
             <button type="button" onClick={reset} className="h-11 rounded-full border border-line bg-panel-2 px-5 text-sm font-medium">
-              Clear filters
+              {t.clearFilters}
             </button>
           </div>
         </div>
@@ -193,7 +193,8 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
 
       {filtersOpen && (
         <Sheet
-          label="Filters"
+          label={t.filters}
+          closeLabel={t.close}
           onClose={() => setFiltersOpen(false)}
           footer={
             <div className="flex gap-2">
@@ -202,38 +203,40 @@ export function InventoryBrowser({ items }: { items: Item[] }) {
                 onClick={reset}
                 className="h-12 flex-1 rounded-xl border border-line bg-panel-2 font-medium"
               >
-                Reset
+                {t.reset}
               </button>
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
                 className="h-12 flex-[2] rounded-xl bg-brand font-medium"
               >
-                {shown.length === 0 ? "No matches" : `Show ${shown.length} ${shown.length === 1 ? "car" : "cars"}`}
+                {shown.length === 0
+                  ? t.noMatches
+                  : fmt(t.showCars, { n: shown.length, cars: shown.length === 1 ? t.carOne : t.carMany })}
               </button>
             </div>
           }
         >
           <div className="space-y-6 px-gutter pt-4 pb-6 lg:p-8">
-            <h2 className="font-display text-xl">Filters</h2>
-            <Group title="Condition">
+            <h2 className="font-display text-xl">{t.filters}</h2>
+            <Group title={t.condition}>
               {(["All", "New", "Used"] as const).map((c) => (
                 <Option key={c} active={condition === c} onClick={() => setCondition(c)}>
-                  {c === "New" ? "New (0 km)" : c}
+                  {c === "New" ? t.newZeroKm : c === "Used" ? t.isUsed : t.all}
                 </Option>
               ))}
             </Group>
-            <Group title="Body">
+            <Group title={t.body}>
               {(["All", ...bodies] as const).map((b) => (
                 <Option key={b} active={body === b} onClick={() => setBody(b)}>
-                  {b}
+                  {b === "All" ? t.all : choiceText(t, b)}
                 </Option>
               ))}
             </Group>
-            <Group title="Sort by">
-              {sorts.map((s) => (
-                <Option key={s.id} active={sort === s.id} onClick={() => setSort(s.id)}>
-                  {s.label}
+            <Group title={t.sortBy}>
+              {SORTS.map((s) => (
+                <Option key={s} active={sort === s} onClick={() => setSort(s)}>
+                  {sortLabel[s]}
                 </Option>
               ))}
             </Group>

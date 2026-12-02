@@ -1,7 +1,6 @@
 "use server";
 
-import { refresh, revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   type CarFields,
@@ -13,7 +12,7 @@ import {
   storePhoto,
   updateCar,
 } from "@/lib/admin-cars";
-import { LANG_COOKIE, LANGS, type Lang, type Texts, fmt, problemText } from "@/lib/admin-i18n";
+import { type Texts, fmt, problemText } from "@/lib/admin-i18n";
 import { adminTexts } from "@/lib/admin-lang";
 import { logIn, logOut, requireAdmin } from "@/lib/auth";
 
@@ -39,12 +38,6 @@ export async function logout() {
 }
 
 /** AL / EN switch in the admin header: remembered on this device for a year */
-export async function setLang(lang: Lang) {
-  if (!LANGS.includes(lang)) return;
-  (await cookies()).set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  refresh();
-}
-
 export type SaveState = {
   saved?: number;
   error?: string;

@@ -1,15 +1,12 @@
-// Admin texts in English (default for now) and Albanian. The public site is not affected.
+// Admin texts in English (default for now) and Albanian. The public site has its own (lib/i18n.ts).
 // Car values (Petrol, SUV...) are stored in English; only their labels in the admin change.
 
-export const LANGS = ["al", "en"] as const;
-export type Lang = (typeof LANGS)[number];
-export const LANG_COOKIE = "as_lang";
-// English until the Albanian texts are approved; then switch this to "al"
-export const DEFAULT_LANG: Lang = "en";
+import { type Lang, fmt } from "./lang";
 
-/** Fills {name} placeholders: fmt("{n} left", { n: 3 }) */
-export const fmt = (s: string, vars: Record<string, string | number>) =>
-  s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+export { LANGS, LANG_COOKIE, type Lang, fmt } from "./lang";
+// The admin's language until one is picked on the device. English until the
+// Albanian texts are approved; then switch this to "al"
+export const DEFAULT_LANG: Lang = "en";
 
 const en = {
   // header
@@ -248,9 +245,9 @@ const al: Texts = {
     Petrol: "Benzinë",
     Diesel: "Naftë",
     Hybrid: "Hibrid",
-    Electric: "Elektrike",
-    Automatic: "Automatik",
-    Manual: "Manual",
+    Electric: "Elektrik",
+    Automatic: "Automatike",
+    Manual: "Manuale",
     AWD: "4x4 (AWD)",
     RWD: "Tërheqje e pasme",
     FWD: "Tërheqje e përparme",

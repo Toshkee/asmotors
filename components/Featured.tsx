@@ -1,16 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "./icons";
-import { type Car, formatKm } from "@/lib/cars";
+import type { Car } from "@/lib/cars";
+import { type SiteTexts, kmText } from "@/lib/i18n";
 
 /** Swipeable "Featured" strip at the top: big photos, next slide peeks in. */
-export function Featured({ cars }: { cars: Car[] }) {
+export function Featured({ cars, t }: { cars: Car[]; t: SiteTexts }) {
   const items = cars
     .filter((c) => c.featured && !c.sold)
     .sort((a, b) => a.featured!.rank - b.featured!.rank);
   if (!items.length) return null;
   return (
-    <section aria-label="Featured cars">
+    <section aria-label={t.featuredAria}>
       <div className="no-scrollbar bleed flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto lg:gap-5">
         {items.map((car, i) => {
           const photo = car.photos[car.featured!.photo] ?? car.photos[0];
@@ -36,7 +37,7 @@ export function Featured({ cars }: { cars: Car[] }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <span className="absolute top-3 left-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] uppercase lg:top-4 lg:left-4">
-                Featured
+                {t.featured}
               </span>
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 lg:p-6">
                 <div className="min-w-0">
@@ -47,7 +48,7 @@ export function Featured({ cars }: { cars: Car[] }) {
                     {car.model} <span className="hidden text-white/60 sm:inline">{car.trim}</span>
                   </h2>
                   <p className="mt-1 text-xs text-white/70 lg:text-sm">
-                    {formatKm(car.km)} · {car.hp} HP<span className="hidden sm:inline"> · {car.engine}</span>
+                    {kmText(t, car.km)} · {car.hp} {t.hp}<span className="hidden sm:inline"> · {car.engine}</span>
                   </p>
                 </div>
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink transition group-hover:bg-brand group-hover:text-white">

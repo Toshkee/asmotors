@@ -48,18 +48,6 @@ export const titleOf = (car: Car) => `${car.make} ${car.model} ${car.trim}`;
 
 export const isNew = (car: Car) => car.km === 0;
 
-export const formatKm = (km: number | null) =>
-  km === null ? "km on request" : km === 0 ? "0 km" : `${km.toLocaleString("de-DE")} km`;
-
-export const formatPrice = (car: Car, short = false) =>
-  car.sold
-    ? "Sold"
-    : car.price
-      ? `€${car.price.toLocaleString("de-DE")}`
-      : short
-        ? "On request"
-        : "Price on request";
-
 /** Available cars first (newest first), sold ones at the end */
 export const byListing = (a: Car, b: Car) =>
   Number(!!a.sold) - Number(!!b.sold) || b.listed.localeCompare(a.listed);

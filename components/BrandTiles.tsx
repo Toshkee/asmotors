@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type Car, brandsOf, byListing, coverOf } from "@/lib/cars";
+import { type SiteTexts, count } from "@/lib/i18n";
 
 // Preferred hero car per brand for the tile photo (otherwise the brand's newest car)
 const heroCar: Record<string, string> = {
@@ -15,15 +16,15 @@ const heroCar: Record<string, string> = {
 };
 
 /** "Shop by brand": photo tiles with counts (like the Rokšped app's brand rows). */
-export function BrandTiles({ cars }: { cars: Car[] }) {
+export function BrandTiles({ cars, t }: { cars: Car[]; t: SiteTexts }) {
   const brands = brandsOf(cars);
   return (
     <section aria-labelledby="brands-title">
       <div className="flex items-end justify-between">
         <h2 id="brands-title" className="font-display text-lg lg:text-xl">
-          Shop by brand
+          {t.shopByBrand}
         </h2>
-        <span className="text-xs text-mute">{brands.length} brands</span>
+        <span className="text-xs text-mute">{count(brands.length, t.brandOne, t.brandMany)}</span>
       </div>
       <div className="no-scrollbar bleed mt-3 flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto lg:mx-0 lg:grid lg:grid-cols-8 lg:px-0">
         {brands.map(({ make, count }) => {

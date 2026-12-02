@@ -4,21 +4,22 @@ import { Gallery } from "./Gallery";
 import Link from "next/link";
 import { ArrowLeft, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
 import { btn } from "./ActionBar";
-import { type Car, byListing, formatKm, formatPrice, isNew, titleOf } from "@/lib/cars";
+import { type Car, byListing, isNew, titleOf } from "@/lib/cars";
+import { type SiteTexts, SITE_TEXTS, choiceText, colorText, conditionText, fmt, kmText, priceText } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { site, waLink } from "@/lib/site";
 
-export const enquiry = (car: Car) =>
-  `Hi AS Motors, I'm interested in the ${titleOf(car)} (${car.year}). Is it still available?`;
+export const enquiry = (car: Car, t: SiteTexts) => fmt(t.waCar, { car: titleOf(car), year: car.year });
 
 /** Call + WhatsApp buttons for a car (bottom of the pop-up / phone action bar). */
-export function CarActions({ car, compact = false }: { car: Car; compact?: boolean }) {
+export function CarActions({ car, t, compact = false }: { car: Car; t: SiteTexts; compact?: boolean }) {
   return (
     <div className="flex gap-2">
       <a href={site.phoneHref} className={`${btn("ghost")} max-w-[38%]`}>
-        <PhoneIcon /> {compact ? "Call" : site.phone}
+        <PhoneIcon /> {compact ? t.call : site.phone}
       </a>
-      <a href={waLink(enquiry(car))} className={btn("primary")}>
-        <WhatsAppIcon /> {car.sold ? "Ask about similar" : "Ask about this car"}
+      <a href={waLink(enquiry(car, t))} className={btn("primary")}>
+        <WhatsAppIcon /> {car.sold ? t.askSimilar : t.askThis}
       </a>
     </div>
   );
@@ -28,22 +29,33 @@ export function CarActions({ car, compact = false }: { car: Car; compact?: boole
  * Everything about one car. Used both in the pop-up (opened from the grid)
  * and on the full page (opened from a shared link).
  */
-export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; variant: "page" | "sheet" }) {
+export function CarDetails({
+  car,
+  all,
+  variant,
+  lang,
+}: {
+  car: Car;
+  all: Car[];
+  variant: "page" | "sheet";
+  lang: Lang;
+}) {
+  const t = SITE_TEXTS[lang];
   const sheet = variant === "sheet";
   const photos = car.photos;
   const title = titleOf(car);
 
   const specs: [string, string][] = [
-    ["Year", String(car.year)],
-    ["Mileage", formatKm(car.km)],
-    ["Power", `${car.hp} HP`],
-    ["Engine", car.engine],
-    ["Fuel", car.fuel],
-    ["Gearbox", car.transmission],
-    ["Drive", car.drivetrain],
-    ["Body", car.body],
-    ["Colour", car.color],
-    ["Condition", car.km === null ? "Ask us" : isNew(car) ? "New" : "Used"],
+    [t.year, String(car.year)],
+    [t.mileage, kmText(t, car.km)],
+    [t.power, `${car.hp} ${t.hp}`],
+    [t.engine, car.engine],
+    [t.fuel, choiceText(t, car.fuel)],
+    [t.gearbox, choiceText(t, car.transmission)],
+    [t.drive, choiceText(t, car.drivetrain)],
+    [t.body, choiceText(t, car.body)],
+    [t.colour, colorText(t, car.color)],
+    [t.condition, conditionText(t, car)],
   ];
 
   const similar = all
@@ -61,19 +73,18 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
         }
       >
         <div className={`relative ${car.sold ? "grayscale" : ""}`}>
-          <Gallery photos={photos} alt={title} twoUp={!sheet} />
+          <Gallery photos={photos} alt={title} lang={lang} twoUp={!sheet} />
           {!sheet && (
             <Link
               href="/"
-              aria-label="All cars"
               className="absolute top-3 left-3 z-10 flex h-10 items-center gap-1.5 rounded-full bg-black/55 pr-3.5 pl-3 text-sm font-medium backdrop-blur-md lg:hidden"
             >
-              <ArrowLeft width={16} height={16} /> All cars
+              <ArrowLeft width={16} height={16} /> {t.backAll}
             </Link>
           )}
           {car.sold && (
             <div className="pointer-events-none absolute inset-x-0 top-0 h-full lg:h-[calc(100%-5.75rem)]">
-              <SoldStamp />
+              <SoldStamp label={t.soldStamp} />
             </div>
           )}
         </div>
@@ -84,28 +95,26 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
           <p className="mt-1 text-white/75">{car.trim}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {car.sold ? <Pill highlight>Sold</Pill> : car.km !== null && <Pill highlight={isNew(car)}>{isNew(car) ? "New" : "Used"}</Pill>}
+            {car.sold ? <Pill highlight>{t.sold}</Pill> : car.km !== null && <Pill highlight={isNew(car)}>{isNew(car) ? t.isNew : t.isUsed}</Pill>}
             <Pill>{car.year}</Pill>
-            <Pill>{formatKm(car.km)}</Pill>
-            <Pill>{car.hp} HP</Pill>
+            <Pill>{kmText(t, car.km)}</Pill>
+            <Pill>{car.hp} {t.hp}</Pill>
           </div>
 
           <div className="mt-3">
-            <ShareCar car={car} />
+            <ShareCar car={car} lang={lang} />
           </div>
 
           <div className="mt-5 rounded-2xl border border-line bg-panel-2 p-4">
-            <p className="text-xs tracking-wide text-mute uppercase">Price</p>
-            <p className={`mt-1 font-display text-xl ${car.sold ? "text-brand" : ""}`}>{formatPrice(car)}</p>
+            <p className="text-xs tracking-wide text-mute uppercase">{t.price}</p>
+            <p className={`mt-1 font-display text-xl ${car.sold ? "text-brand" : ""}`}>{priceText(t, car)}</p>
             <p className="mt-1 text-sm text-mute">
-              {car.sold
-                ? "This car has been sold. We can source a similar one for you."
-                : "Message us for the price and availability."}
+              {car.sold ? t.soldNote : t.priceNote}
             </p>
             {/* On the full page, desktop gets the buttons here (phones use the bottom bar) */}
             {!sheet && (
               <div className="mt-4 hidden lg:block">
-                <CarActions car={car} />
+                <CarActions car={car} t={t} />
               </div>
             )}
           </div>
@@ -128,7 +137,7 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
           >
             <PinIcon className="shrink-0 text-brand" />
             <span>
-              See it at our showroom: {site.street}, {site.landmark}
+              {t.seeAtShowroom} {site.street}, {t.landmarkInline}
             </span>
           </a>
         </div>
@@ -136,7 +145,7 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
 
       {similar.length > 0 && (
         <section className={sheet ? "px-gutter pt-4 pb-6 lg:px-6" : "mt-12 px-gutter pb-12 lg:mt-20 lg:px-0 lg:pb-20"}>
-          <h2 className="font-display text-lg lg:text-xl">You may also like</h2>
+          <h2 className="font-display text-lg lg:text-xl">{t.alsoLike}</h2>
           <div
             className={`no-scrollbar bleed mt-4 flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto ${
               sheet ? "lg:mx-0 lg:px-0" : "lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:px-0"
@@ -146,6 +155,7 @@ export function CarDetails({ car, all, variant }: { car: Car; all: Car[]; varian
               <div key={c.slug} className={`shrink-0 snap-start ${sheet ? "w-[44%] sm:w-[32%] lg:w-[23%]" : "w-[44%] sm:w-[32%] lg:w-auto"}`}>
                 <CarCard
                   car={c}
+                  t={t}
                   sizes="(min-width: 1024px) 22vw, (min-width: 640px) 32vw, 44vw"
                 />
               </div>

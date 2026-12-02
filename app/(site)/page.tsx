@@ -5,58 +5,65 @@ import { InventoryBrowser } from "@/components/InventoryBrowser";
 import { PinIcon } from "@/components/icons";
 import { byListing } from "@/lib/cars";
 import { getCars } from "@/lib/db";
+import { SITE_TEXTS, type SiteTexts } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { site } from "@/lib/site";
+import { siteLang } from "@/lib/site-lang";
 
 /**
  * The whole app is this one screen: cars grid; details open on top of it.
- * The heading is static (sent instantly); the cars come from the database per
- * request and stream in right behind it, with a same-size skeleton meanwhile.
+ * The heading comes first; the cars come from the database per request and stream
+ * in right behind it, with a same-size skeleton meanwhile.
  */
-export default function Home() {
+export default async function Home() {
+  const lang = await siteLang();
+  const t = SITE_TEXTS[lang];
   return (
     <div className="mx-auto max-w-7xl px-gutter pb-10 lg:pb-16">
       <section className="flex items-end justify-between gap-4 pt-5 pb-4 lg:pt-10 lg:pb-6">
         <div>
           <a href={site.maps} className="inline-flex items-center gap-1.5 text-xs font-medium text-mute">
             <PinIcon width={14} height={14} className="text-brand" />
-            Tirana · {site.landmark}
+            Tirana · {t.landmark}
           </a>
           <h1 className="mt-2 font-display text-[21px] leading-snug text-balance sm:text-3xl lg:text-4xl">
-            Curated selection
-            <br className="sm:hidden" /> of premium cars.
+            {t.headline1}
+            <br className="sm:hidden" /> {t.headline2}
           </h1>
         </div>
         <Suspense fallback={null}>
-          <StockCount />
+          <StockCount t={t} />
         </Suspense>
       </section>
 
       <Suspense fallback={<HomeSkeleton />}>
-        <HomeCars />
+        <HomeCars lang={lang} />
       </Suspense>
     </div>
   );
 }
 
-async function StockCount() {
+async function StockCount({ t }: { t: SiteTexts }) {
   const available = (await getCars()).filter((c) => !c.sold).length;
   return (
     <p className="hidden shrink-0 text-right text-sm text-mute sm:block">
-      <span className="font-display text-lg text-white">{available}</span> cars in stock
+      <span className="font-display text-lg text-white">{available}</span>{" "}
+      {available === 1 ? t.inStockOne : t.inStockMany}
     </p>
   );
 }
 
-async function HomeCars() {
+async function HomeCars({ lang }: { lang: Lang }) {
   const cars = (await getCars()).sort(byListing);
+  const t = SITE_TEXTS[lang];
   return (
     <>
-      <Featured cars={cars} />
+      <Featured cars={cars} t={t} />
       <div className="mt-8 lg:mt-12">
-        <BrandTiles cars={cars} />
+        <BrandTiles cars={cars} t={t} />
       </div>
       <div className="mt-6 lg:mt-10">
-        <InventoryBrowser items={cars.map((car) => ({ car }))} />
+        <InventoryBrowser items={cars.map((car) => ({ car }))} lang={lang} />
       </div>
     </>
   );

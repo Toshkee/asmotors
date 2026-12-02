@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LANG_COOKIE } from "@/lib/lang";
 import { SITE_URL } from "@/lib/site";
 import { Inter, Michroma } from "next/font/google";
 import Script from "next/script";
@@ -44,6 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Inlined in the server HTML, runs before hydration: skips the intro on repeat visits */}
         <Script id="intro" strategy="beforeInteractive">
           {introScript}
+        </Script>
+        {/* Albanian picked on this device: tell the browser (and screen readers) before first paint */}
+        <Script id="lang" strategy="beforeInteractive">
+          {`if(/(?:^|; )${LANG_COOKIE}=al(?:;|$)/.test(document.cookie))document.documentElement.lang="sq"`}
         </Script>
         {children}
       </body>

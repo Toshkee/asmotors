@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LangSwitch } from "./LangSwitch";
+import { LangSwitch } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { adminLang } from "@/lib/admin-lang";
 import { TEXTS } from "@/lib/admin-i18n";

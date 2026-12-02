@@ -12,12 +12,15 @@ import { lockScroll } from "@/lib/scroll-lock";
 export function Sheet({
   onClose,
   label,
+  closeLabel = "Close",
   size = "md",
   children,
   footer,
 }: {
   onClose: () => void;
   label: string;
+  /** "Close" in the page language */
+  closeLabel?: string;
   size?: "md" | "xl";
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -124,7 +127,7 @@ export function Sheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-8" role="dialog" aria-modal aria-label={label}>
       <button
         type="button"
-        aria-label="Close"
+        aria-label={closeLabel}
         onClick={close}
         className={`absolute inset-0 touch-none bg-black/70 backdrop-blur-sm transition-opacity duration-200 ${shown ? "opacity-100" : "opacity-0"}`}
       />
@@ -141,7 +144,7 @@ export function Sheet({
         <button
           type="button"
           onClick={close}
-          aria-label="Close"
+          aria-label={closeLabel}
           className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-black/60 backdrop-blur transition hover:bg-black/80"
         >
           <CloseIcon />

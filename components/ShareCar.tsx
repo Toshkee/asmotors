@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Sheet } from "./Sheet";
-import { type Car, formatKm, formatPrice, titleOf } from "@/lib/cars";
+import { type Car, titleOf } from "@/lib/cars";
+import { SITE_TEXTS, type SiteTexts, fmt, kmText, priceText } from "@/lib/i18n";
+import type { Lang } from "@/lib/lang";
 import { photoAsJpeg, logoPng } from "@/lib/share/images";
 
 type Option = "photos" | "pdf" | "link" | "invite";
@@ -15,9 +17,10 @@ type Option = "photos" | "pdf" | "link" | "invite";
  * are prepared in the background while the options are being picked; the Share
  * button waits until they are ready instead of making the tap wait.
  */
-export function ShareCar({ car }: { car: Car }) {
+export function ShareCar({ car, lang }: { car: Car; lang: Lang }) {
+  const t = SITE_TEXTS[lang];
   const [open, setOpen] = useState(false);
-  const prep = usePreparedFiles(car);
+  const prep = usePreparedFiles(car, t);
 
   return (
     <>
@@ -29,19 +32,21 @@ export function ShareCar({ car }: { car: Car }) {
         }}
         className="flex h-10 items-center gap-2 rounded-full border border-line bg-panel-2 px-4 text-sm transition hover:border-white/25 active:scale-95"
       >
-        <ShareIcon /> Share
+        <ShareIcon /> {t.share}
       </button>
-      {open && <ShareSheet car={car} prep={prep} onClose={() => setOpen(false)} />}
+      {open && <ShareSheet car={car} t={t} prep={prep} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
 function ShareSheet({
   car,
+  t,
   prep,
   onClose,
 }: {
   car: Car;
+  t: SiteTexts;
   prep: ReturnType<typeof usePreparedFiles>;
   onClose: () => void;
 }) {
@@ -63,10 +68,10 @@ function ShareSheet({
     const origin = window.location.origin;
     const carUrl = `${origin}/cars/${car.slug}`;
     const lines = [
-      `${titleOf(car)} · ${car.year} · ${formatKm(car.km)} · ${car.hp} HP`,
-      formatPrice(car),
+      `${titleOf(car)} · ${car.year} · ${kmText(t, car.km)} · ${car.hp} ${t.hp}`,
+      priceText(t, car),
       picked.link ? carUrl : "",
-      picked.invite ? `See all our cars at AS Motors, Tirana: ${origin}` : "",
+      picked.invite ? fmt(t.inviteLine, { url: origin }) : "",
     ].filter(Boolean);
     const text = lines.join("\n");
     const files = [
@@ -82,7 +87,7 @@ function ShareSheet({
     if (files.length && navigator.canShare?.({ files })) {
       navigator
         .share({ files, text, title: titleOf(car) })
-        .then(() => setNote(hasLinks ? "Sent. The link is also copied, paste it if it didn't come through." : "Sent."))
+        .then(() => setNote(hasLinks ? t.sentCopied : t.sent))
         .catch(() => {});
       return;
     }
@@ -90,7 +95,8 @@ function ShareSheet({
       // Desktop browsers that can't share files: download them instead
       for (const f of files) download(f);
       if (hasLinks) navigator.clipboard?.writeText(text).catch(() => {});
-      setNote(`Downloaded ${files.length} file${files.length > 1 ? "s" : ""}${hasLinks ? ", link copied" : ""}.`);
+      const downloaded = files.length === 1 ? t.downloadedOne : fmt(t.downloadedMany, { n: files.length });
+      setNote(`${downloaded}${hasLinks ? t.linkCopied : ""}.`);
       return;
     }
     if (navigator.share) {
@@ -98,21 +104,22 @@ function ShareSheet({
       return;
     }
     navigator.clipboard?.writeText(text).then(
-      () => setNote("Copied, paste it anywhere."),
-      () => setNote("Couldn't copy, please try again."),
+      () => setNote(t.copied),
+      () => setNote(t.copyFailed),
     );
   };
 
   const options: { id: Option; label: string; hint: string }[] = [
-    { id: "photos", label: `Photos (${car.photos.length})`, hint: "Sent as pictures" },
-    { id: "pdf", label: "PDF document", hint: "One page: photos, specs and price" },
-    { id: "link", label: "Direct link to this car", hint: "Opens this car on the site" },
-    { id: "invite", label: "Invite to AS Motors", hint: "Link to all our cars" },
+    { id: "photos", label: fmt(t.optPhotos, { n: car.photos.length }), hint: t.optPhotosHint },
+    { id: "pdf", label: t.optPdf, hint: t.optPdfHint },
+    { id: "link", label: t.optLink, hint: t.optLinkHint },
+    { id: "invite", label: t.optInvite, hint: t.optInviteHint },
   ];
 
   return (
     <Sheet
-      label="Share this car"
+      label={t.shareTitle}
+      closeLabel={t.close}
       onClose={onClose}
       footer={
         <button
@@ -121,12 +128,12 @@ function ShareSheet({
           disabled={waiting || nothing || failed}
           className="h-12 w-full rounded-xl bg-brand font-medium transition disabled:opacity-50"
         >
-          {failed ? "Couldn't prepare the files" : waiting ? "Preparing…" : "Share"}
+          {failed ? t.prepFailed : waiting ? t.preparing : t.share}
         </button>
       }
     >
       <div className="px-gutter pt-4 pb-5 lg:p-8">
-        <h2 className="font-display text-xl">Share this car</h2>
+        <h2 className="font-display text-xl">{t.shareTitle}</h2>
         <p className="mt-1 text-sm text-mute">{titleOf(car)}</p>
         <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line">
           {options.map((o) => (
@@ -165,7 +172,7 @@ function ShareSheet({
 }
 
 /** Photos (as JPEG) and the PDF, made once per car and kept while the page is open */
-function usePreparedFiles(car: Car) {
+function usePreparedFiles(car: Car, t: SiteTexts) {
   const started = useRef<Partial<Record<"photos" | "pdf", boolean>>>({});
   const [files, setFiles] = useState<{ photos: File[]; pdf?: File }>({ photos: [] });
   const [ready, setReady] = useState({ photos: false, pdf: false });
@@ -187,7 +194,7 @@ function usePreparedFiles(car: Car) {
           })
         : Promise.all([import("@/lib/share/pdf"), loadJpegs(), logoPng()]).then(async ([{ carPdf }, blobs, logo]) => {
             const url = `${window.location.origin}/cars/${car.slug}`;
-            const pdf = await carPdf({ car, url, logo, photos: blobs });
+            const pdf = await carPdf({ car, url, logo, photos: blobs, t });
             setFiles((f) => ({ ...f, pdf: new File([pdf], `${base}.pdf`, { type: "application/pdf" }) }));
           });
     job.then(

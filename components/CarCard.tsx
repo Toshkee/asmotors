@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { type Car, coverOf, formatKm, formatPrice, isNew } from "@/lib/cars";
+import { type Car, coverOf, isNew } from "@/lib/cars";
+import { type SiteTexts, kmText, priceText } from "@/lib/i18n";
 
 /**
  * Compact listing card: photo on top, text below (readable on busy photos),
@@ -8,10 +9,12 @@ import { type Car, coverOf, formatKm, formatPrice, isNew } from "@/lib/cars";
  */
 export function CarCard({
   car,
+  t,
   sizes = "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, 50vw",
   preload = false,
 }: {
   car: Car;
+  t: SiteTexts;
   sizes?: string;
   preload?: boolean;
 }) {
@@ -41,10 +44,10 @@ export function CarCard({
               isNew(car) ? "bg-brand" : "bg-black/60 backdrop-blur"
             }`}
           >
-            {isNew(car) ? "New" : "Used"}
+            {isNew(car) ? t.isNew : t.isUsed}
           </span>
         )}
-        {car.sold && <SoldStamp />}
+        {car.sold && <SoldStamp label={t.soldStamp} />}
       </div>
 
       <div className="flex flex-1 flex-col p-3 lg:p-4">
@@ -58,11 +61,11 @@ export function CarCard({
         {/* Phones: year/km and price stacked (2-up cards are narrow); wider screens: one row */}
         <div className="mt-auto flex flex-col gap-1 border-t border-line pt-2.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-2 lg:pt-3 lg:text-[13px]">
           <span className="truncate text-white/65">
-            {car.year} · {formatKm(car.km)}
-            <span className="hidden xl:inline"> · {car.hp} HP</span>
+            {car.year} · {kmText(t, car.km)}
+            <span className="hidden xl:inline"> · {car.hp} {t.hp}</span>
           </span>
           <span className={`shrink-0 font-medium ${car.sold ? "text-brand" : ""}`}>
-            {formatPrice(car, true)}
+            {priceText(t, car, true)}
           </span>
         </div>
       </div>
@@ -70,10 +73,10 @@ export function CarCard({
   );
 }
 
-export function SoldStamp() {
+export function SoldStamp({ label }: { label: string }) {
   return (
     <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full bg-brand px-5 py-2 text-sm font-bold tracking-[0.3em] uppercase shadow-lg shadow-black/40">
-      Sold
+      {label}
     </span>
   );
 }
