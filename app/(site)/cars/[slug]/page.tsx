@@ -22,7 +22,7 @@ export async function generateMetadata(props: PageProps<"/cars/[slug]">): Promis
   return {
     title: `${titleOf(car)} ${car.year}`,
     description: `${titleOf(car)} · ${car.year} · ${formatKm(car.km)} · ${car.hp} HP. Available at AS Motors, Tirana.`,
-    openGraph: cover ? { images: [cover.src] } : undefined,
+    openGraph: cover ? { type: "website", siteName: "AS Motors", images: [cover.src] } : undefined,
   };
 }
 

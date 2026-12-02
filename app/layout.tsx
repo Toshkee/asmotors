@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   },
   description:
     "Premium new and used cars in Tirana: Audi, BMW, Mercedes-Benz, Land Rover, Porsche and Volkswagen. Bulevardi Gjergj Fishta 146, next to Hilton Garden Inn.",
+  // The card shown when a link is shared (WhatsApp, Instagram, Facebook...). Car pages use their cover photo.
+  openGraph: {
+    type: "website",
+    siteName: "AS Motors",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "AS Motors – Curated Selection of Premium Cars, Tirana" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
