@@ -38,7 +38,11 @@ export function CarCard({
           blurDataURL={cover.blur}
           className={`object-cover transition duration-500 group-hover:scale-[1.03] ${car.sold ? "grayscale" : ""}`}
         />}
-        {!car.sold && car.km !== null && (
+        {car.coming ? (
+          <span className="absolute top-2.5 left-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wider text-ink uppercase shadow-sm shadow-black/30 lg:top-3 lg:left-3 lg:px-2.5 lg:py-1 lg:text-[11px]">
+            {t.comingSoon}
+          </span>
+        ) : !car.sold && car.km !== null && (
           <span
             className={`absolute top-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase lg:top-3 lg:left-3 lg:px-2.5 lg:py-1 lg:text-[11px] ${
               isNew(car) ? "bg-brand" : "bg-black/60 backdrop-blur"

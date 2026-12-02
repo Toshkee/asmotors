@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
 import { type Texts, fmt } from "@/lib/admin-i18n";
-import { type Car, brandsOf, coverOf } from "@/lib/cars";
+import { type Car, type Status, brandsOf, coverOf, statusOf } from "@/lib/cars";
 
-type Filter = "all" | "sale" | "sold";
+type Filter = "all" | Status;
 
-/** Every car, newest first, with search, brand and for-sale / sold filters. Tap a car to edit it. */
+/** Every car, newest first, with search, brand and for-sale / coming / sold filters. Tap a car to edit it. */
 export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -17,22 +17,23 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
   const brands = useMemo(() => brandsOf(cars), [cars]);
   // Counts follow the brand picked, so "Sold 2" means sold cars of that brand
   const ofBrand = brand ? cars.filter((c) => c.make === brand) : cars;
-  const sold = ofBrand.filter((c) => c.sold).length;
+  const counted = (s: Status) => ofBrand.filter((c) => statusOf(c) === s).length;
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return cars.filter(
       (c) =>
         (!brand || c.make === brand) &&
-        (filter === "all" || (filter === "sold") === !!c.sold) &&
+        (filter === "all" || statusOf(c) === filter) &&
         (!needle || `${c.make} ${c.model} ${c.trim} ${c.year}`.toLowerCase().includes(needle)),
     );
   }, [cars, q, filter, brand]);
 
   const tabs: { id: Filter; label: string; count: number }[] = [
     { id: "all", label: t.all, count: ofBrand.length },
-    { id: "sale", label: t.forSale, count: ofBrand.length - sold },
-    { id: "sold", label: t.soldPlural, count: sold },
+    { id: "sale", label: t.forSale, count: counted("sale") },
+    { id: "coming", label: t.comingPlural, count: counted("coming") },
+    { id: "sold", label: t.soldPlural, count: counted("sold") },
   ];
 
   return (
@@ -59,7 +60,7 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
         )}
       </div>
 
-      <div role="tablist" aria-label="Show" className="mt-3 flex gap-2">
+      <div role="tablist" aria-label="Show" className="bleed mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -67,7 +68,7 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
             role="tab"
             aria-selected={filter === t.id}
             onClick={() => setFilter(t.id)}
-            className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] whitespace-nowrap transition sm:flex-none sm:px-3.5 sm:text-sm ${
+            className={`flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-[13px] whitespace-nowrap transition sm:px-3.5 sm:text-sm ${
               filter === t.id ? "border-white bg-white text-ink" : "border-line bg-panel text-white/85 hover:border-white/25"
             }`}
           >
@@ -103,7 +104,7 @@ export function AdminCarList({ cars, t }: { cars: Car[]; t: Texts }) {
         </ul>
       ) : (
         <p className="mt-6 rounded-2xl border border-line bg-panel px-4 py-8 text-center text-sm text-mute">
-          {q.trim() ? fmt(t.noMatch, { q: q.trim() }) : filter === "sold" ? t.noSold : t.noCars}
+          {q.trim() ? fmt(t.noMatch, { q: q.trim() }) : filter === "sold" ? t.noSold : filter === "coming" ? t.noComing : t.noCars}
         </p>
       )}
     </>
@@ -138,10 +139,19 @@ function CarRow({ car, t }: { car: Car; t: Texts }) {
           {car.year} · {car.km === null ? t.kmOnRequest : `${car.km.toLocaleString("de-DE")} km`}
         </p>
       </div>
-      <span
-        className={`shrink-0 text-right text-sm ${car.sold ? "rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase" : "font-medium"}`}
-      >
-        {car.sold ? t.soldTag : car.price ? `€${car.price.toLocaleString("de-DE")}` : t.onRequest}
+      <span className="flex shrink-0 flex-col items-end gap-1 text-right text-sm">
+        {car.sold ? (
+          <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase">{t.soldTag}</span>
+        ) : (
+          <>
+            {car.coming && (
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wider text-ink uppercase">
+                {t.comingTag}
+              </span>
+            )}
+            <span className="font-medium">{car.price ? `€${car.price.toLocaleString("de-DE")}` : t.onRequest}</span>
+          </>
+        )}
       </span>
     </Link>
   );

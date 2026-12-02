@@ -9,7 +9,8 @@ import { type SiteTexts, SITE_TEXTS, choiceText, colorText, conditionText, fmt, 
 import type { Lang } from "@/lib/lang";
 import { site, waLink } from "@/lib/site";
 
-export const enquiry = (car: Car, t: SiteTexts) => fmt(t.waCar, { car: titleOf(car), year: car.year });
+export const enquiry = (car: Car, t: SiteTexts) =>
+  fmt(car.coming ? t.waComing : t.waCar, { car: titleOf(car), year: car.year });
 
 /** Call + WhatsApp buttons for a car (bottom of the pop-up / phone action bar). */
 export function CarActions({ car, t, compact = false }: { car: Car; t: SiteTexts; compact?: boolean }) {
@@ -95,7 +96,13 @@ export function CarDetails({
           <p className="mt-1 text-white/75">{car.trim}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {car.sold ? <Pill highlight>{t.sold}</Pill> : car.km !== null && <Pill highlight={isNew(car)}>{isNew(car) ? t.isNew : t.isUsed}</Pill>}
+            {car.sold ? (
+              <Pill highlight>{t.sold}</Pill>
+            ) : car.coming ? (
+              <Pill light>{t.comingSoon}</Pill>
+            ) : (
+              car.km !== null && <Pill highlight={isNew(car)}>{isNew(car) ? t.isNew : t.isUsed}</Pill>
+            )}
             <Pill>{car.year}</Pill>
             <Pill>{kmText(t, car.km)}</Pill>
             <Pill>{car.hp} {t.hp}</Pill>
@@ -109,7 +116,7 @@ export function CarDetails({
             <p className="text-xs tracking-wide text-mute uppercase">{t.price}</p>
             <p className={`mt-1 font-display text-xl ${car.sold ? "text-brand" : ""}`}>{priceText(t, car)}</p>
             <p className="mt-1 text-sm text-mute">
-              {car.sold ? t.soldNote : t.priceNote}
+              {car.sold ? t.soldNote : car.coming ? t.comingNote : t.priceNote}
             </p>
             {/* On the full page, desktop gets the buttons here (phones use the bottom bar) */}
             {!sheet && (
@@ -167,11 +174,15 @@ export function CarDetails({
   );
 }
 
-function Pill({ children, highlight }: { children: React.ReactNode; highlight?: boolean }) {
+function Pill({ children, highlight, light }: { children: React.ReactNode; highlight?: boolean; light?: boolean }) {
   return (
     <span
       className={`rounded-full px-3 py-1.5 text-[13px] ${
-        highlight ? "bg-brand text-white" : "border border-line bg-panel-2 text-white/85"
+        highlight
+          ? "bg-brand text-white"
+          : light
+            ? "bg-white font-medium text-ink"
+            : "border border-line bg-panel-2 text-white/85"
       }`}
     >
       {children}

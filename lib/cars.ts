@@ -38,6 +38,8 @@ export type Car = {
   listed: string;
   /** Sold cars stay listed (greyed out with a stamp), like autoprestige.me */
   sold?: boolean;
+  /** On its way to the showroom: listed with a "Coming soon" badge (never sold at the same time) */
+  coming?: boolean;
   /** Shown in the top strip when set (lower = earlier) */
   featured: { rank: number; photo: number; position: string | null } | null;
 };
@@ -47,6 +49,11 @@ export const coverOf = (car: Car): Photo | undefined => car.photos[0];
 export const titleOf = (car: Car) => `${car.make} ${car.model} ${car.trim}`;
 
 export const isNew = (car: Car) => car.km === 0;
+
+/** For sale, on its way ("coming soon") or sold */
+export const STATUSES = ["sale", "coming", "sold"] as const;
+export type Status = (typeof STATUSES)[number];
+export const statusOf = (car: Car): Status => (car.sold ? "sold" : car.coming ? "coming" : "sale");
 
 /** Available cars first (newest first), sold ones at the end */
 export const byListing = (a: Car, b: Car) =>

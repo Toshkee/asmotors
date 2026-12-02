@@ -1,6 +1,7 @@
 // Admin texts in English (default for now) and Albanian. The public site has its own (lib/i18n.ts).
 // Car values (Petrol, SUV...) are stored in English; only their labels in the admin change.
 
+import type { Status } from "./cars";
 import { type Lang, fmt } from "./lang";
 
 export { LANGS, LANG_COOKIE, type Lang, fmt } from "./lang";
@@ -33,6 +34,8 @@ const en = {
   all: "All",
   forSale: "For sale",
   soldPlural: "Sold",
+  comingPlural: "Coming",
+  noComing: "No cars coming soon.",
   allBrands: "All brands",
   noMatch: "No cars match “{q}”.",
   noSold: "No sold cars.",
@@ -40,6 +43,7 @@ const en = {
   deleted: "The car was deleted.",
   onRequest: "On request",
   soldTag: "Sold",
+  comingTag: "Coming soon",
   kmOnRequest: "km on request",
   // form
   allCars: "All cars",
@@ -60,9 +64,13 @@ const en = {
   photoFailedOne: "1 photo didn't upload. Tap it to try again or remove it.",
   photoFailedMany: "{n} photos didn't upload. Tap one to try again or remove it.",
   photoN: "Photo {n}",
-  sold: "Sold",
-  soldOn: "Shown greyed out with a SOLD stamp, at the end of the list.",
-  soldOff: "For sale: shown normally on the site.",
+  status: "Status",
+  statuses: { sale: "For sale", coming: "Coming soon", sold: "Sold" } as Record<Status, string>,
+  statusHints: {
+    sale: "Shown normally on the site.",
+    coming: "On its way: shown with a COMING SOON badge. Switch it to For sale when it arrives.",
+    sold: "Shown greyed out with a SOLD stamp, at the end of the list.",
+  } as Record<Status, string>,
   sectionPrice: "Price",
   sectionCar: "The car",
   sectionTech: "Technical",
@@ -161,6 +169,8 @@ const al: Texts = {
   all: "Të gjitha",
   forSale: "Në shitje",
   soldPlural: "Të shitura",
+  comingPlural: "Së shpejti",
+  noComing: "Nuk ka makina në ardhje.",
   allBrands: "Të gjitha markat",
   noMatch: "Asnjë makinë nuk përputhet me “{q}”.",
   noSold: "Nuk ka makina të shitura.",
@@ -168,6 +178,7 @@ const al: Texts = {
   deleted: "Makina u fshi.",
   onRequest: "Me kërkesë",
   soldTag: "Shitur",
+  comingTag: "Së shpejti",
   kmOnRequest: "km me kërkesë",
   allCars: "Të gjitha makinat",
   addACar: "Shto një makinë",
@@ -187,9 +198,13 @@ const al: Texts = {
   photoFailedOne: "1 foto nuk u ngarkua. Prek foton për ta provuar përsëri ose hiqe.",
   photoFailedMany: "{n} foto nuk u ngarkuan. Prek njërën për ta provuar përsëri ose hiqe.",
   photoN: "Foto {n}",
-  sold: "E shitur",
-  soldOn: "Shfaqet gri me vulën SOLD, në fund të listës.",
-  soldOff: "Në shitje: shfaqet normalisht në faqe.",
+  status: "Statusi",
+  statuses: { sale: "Në shitje", coming: "Së shpejti", sold: "E shitur" },
+  statusHints: {
+    sale: "Shfaqet normalisht në faqe.",
+    coming: "Është në rrugë: shfaqet me shenjën SË SHPEJTI. Kaloje në «Në shitje» kur të mbërrijë.",
+    sold: "Shfaqet gri me vulën SHITUR, në fund të listës.",
+  },
   sectionPrice: "Çmimi",
   sectionCar: "Makina",
   sectionTech: "Të dhëna teknike",

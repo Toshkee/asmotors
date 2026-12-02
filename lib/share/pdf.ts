@@ -82,7 +82,7 @@ export async function carPdf({
   write(t.pdfPrice, cx + 14, bodyTop + 20, 8, bold, mute);
   write(priceText(t, car), cx + 14, bodyTop + 44, 17, bold, car.sold ? red : text);
   write(
-    car.sold ? t.pdfSoldNote : t.priceNote,
+    car.sold ? t.pdfSoldNote : car.coming ? t.pdfComingNote : t.priceNote,
     cx + 14, bodyTop + 60, 8.5, regular, mute,
   );
 

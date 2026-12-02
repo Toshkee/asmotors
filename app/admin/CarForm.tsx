@@ -5,7 +5,7 @@ import { type SaveState, addCar, removeCar, saveCar } from "./actions";
 import { PhotoManager, usePhotos } from "./PhotoManager";
 import { Sheet } from "@/components/Sheet";
 import { type Texts, fmt } from "@/lib/admin-i18n";
-import { BODIES, DRIVETRAINS, FUELS, TRANSMISSIONS, type Car } from "@/lib/cars";
+import { BODIES, DRIVETRAINS, FUELS, STATUSES, TRANSMISSIONS, type Car, type Status, statusOf } from "@/lib/cars";
 
 const num = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString("de-DE"));
 
@@ -23,7 +23,7 @@ export function CarForm({ car, makes, added, t }: { car?: Car; makes: string[]; 
   const changed = () => setEdits((n) => n + 1);
   const dirty = edits > (state.saved ? sentEdits : 0);
   const photos = usePhotos(car?.photos ?? [], changed);
-  const [sold, setSold] = useState(!!car?.sold);
+  const [status, setStatus] = useState<Status>(car ? statusOf(car) : "sale");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const err = state.errors ?? {};
@@ -89,26 +89,32 @@ export function CarForm({ car, makes, added, t }: { car?: Car; makes: string[]; 
 
         <PhotoManager photos={photos} error={err.photos} t={t} />
 
-        {/* Sold: the most common change, so it's near the top */}
-        {car && (
-          <label className="mt-6 flex cursor-pointer items-center gap-4 rounded-2xl border border-line bg-panel p-4">
-            <span className="min-w-0 flex-1">
-              <span className="block font-medium">{t.sold}</span>
-              <span className="block text-sm text-mute">{sold ? t.soldOn : t.soldOff}</span>
-            </span>
-            <input
-              type="checkbox"
-              name="sold"
-              defaultChecked={car.sold}
-              onChange={(e) => setSold(e.target.checked)}
-              className="peer sr-only"
-            />
-            <span
-              aria-hidden
-              className="relative h-8 w-[52px] shrink-0 rounded-full bg-white/15 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"
-            />
-          </label>
-        )}
+        {/* Status: the most common change, so it's near the top. A new car can't be sold yet. */}
+        <fieldset className="mt-6 rounded-2xl border border-line bg-panel p-4">
+          <legend className="sr-only">{t.status}</legend>
+          <div className={`grid gap-1 rounded-xl bg-panel-2 p-1 ${car ? "grid-cols-3" : "grid-cols-2"}`}>
+            {STATUSES.filter((s) => car || s !== "sold").map((s) => (
+              <label key={s} className="min-w-0">
+                <input
+                  type="radio"
+                  name="status"
+                  value={s}
+                  defaultChecked={status === s}
+                  onChange={() => setStatus(s)}
+                  className="peer sr-only"
+                />
+                <span
+                  className={`flex h-10 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-[13px] leading-tight font-medium text-white/75 transition peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 sm:text-sm ${
+                    s === "sold" ? "peer-checked:bg-brand peer-checked:text-white" : "peer-checked:bg-white peer-checked:text-ink"
+                  }`}
+                >
+                  {t.statuses[s]}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-mute">{t.statusHints[status]}</p>
+        </fieldset>
 
         <Section title={t.sectionPrice}>
           <Field label={t.price} name="price" error={err.price} hint={t.priceHint}>

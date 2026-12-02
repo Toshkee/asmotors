@@ -23,6 +23,7 @@ export type CarFields = {
   color: string;
   price: number | null;
   sold: boolean;
+  coming: boolean;
 };
 
 /** A photo as the form sends it: its storage key (1080px original) and tiny preview */
@@ -91,6 +92,9 @@ export function parseCarForm(
   }
   if (!errors.photos && !photos.length) errors.photos = { c: "noPhotos" };
 
+  // For sale (anything unexpected counts as this), coming soon or sold
+  const status = String(form.get("status") ?? "");
+
   const thisYear = new Date().getFullYear();
   const data: CarFields = {
     make: text("make", 40),
@@ -106,7 +110,8 @@ export function parseCarForm(
     body: choice("body", BODIES),
     color: text("color", 40),
     price: number("price", 1, 100_000_000, true),
-    sold: form.get("sold") === "on",
+    sold: status === "sold",
+    coming: status === "coming",
   };
   return Object.keys(errors).length ? { errors } : { data, photos };
 }
@@ -200,7 +205,7 @@ function photoRows(env: CloudflareEnv, slug: string, photos: PhotoInput[]) {
 
 const carValues = (c: CarFields) =>
   [c.make, c.model, c.trim, c.year, c.km, c.hp, c.engine, c.fuel, c.transmission, c.drivetrain, c.body, c.color,
-    c.price, c.sold ? 1 : 0] as const;
+    c.price, c.sold ? 1 : 0, c.coming ? 1 : 0] as const;
 
 export type WriteResult = { ok: true; slug: string } | { ok: false; error: "gone" | "photosMissing" };
 
@@ -213,7 +218,7 @@ export async function updateCar(slug: string, c: CarFields, photos: PhotoInput[]
   const [res] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE cars SET make = ?, model = ?, trim = ?, year = ?, km = ?, hp = ?, engine = ?, fuel = ?,
-         transmission = ?, drivetrain = ?, body = ?, color = ?, price = ?, sold = ?, updated_at = datetime('now')
+         transmission = ?, drivetrain = ?, body = ?, color = ?, price = ?, sold = ?, coming = ?, updated_at = datetime('now')
        WHERE slug = ?`,
     ).bind(...carValues(c), slug),
     ...photoRows(env, slug, photos),
@@ -256,7 +261,7 @@ export async function createCar(c: CarFields, photos: PhotoInput[]): Promise<Wri
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO cars (make, model, trim, year, km, hp, engine, fuel, transmission, drivetrain, body, color,
-         price, sold, slug, listed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         price, sold, coming, slug, listed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(...carValues(c), slug, today),
     ...photoRows(env, slug, photos),
   ]);

@@ -29,6 +29,7 @@ type CarRow = {
   color: string;
   price: number | null;
   sold: number;
+  coming: number;
   listed: string;
   featured_rank: number | null;
   featured_photo: number;
@@ -71,6 +72,7 @@ export const getCars = cache(async (): Promise<Car[]> => {
     color: r.color,
     price: r.price,
     sold: r.sold === 1,
+    coming: r.coming === 1 && r.sold !== 1,
     listed: r.listed,
     photos: bySlug.get(r.slug) ?? [],
     featured:

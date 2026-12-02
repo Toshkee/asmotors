@@ -44,7 +44,8 @@ export default async function Home() {
 }
 
 async function StockCount({ t }: { t: SiteTexts }) {
-  const available = (await getCars()).filter((c) => !c.sold).length;
+  // Cars on their way aren't in stock yet
+  const available = (await getCars()).filter((c) => !c.sold && !c.coming).length;
   return (
     <p className="hidden shrink-0 text-right text-sm text-mute sm:block">
       <span className="font-display text-lg text-white">{available}</span>{" "}

@@ -12,7 +12,7 @@ import { waLink } from "@/lib/site";
 
 type Item = { car: Car };
 type Sort = "newest" | "year" | "km" | "hp";
-type Condition = "All" | "New" | "Used";
+type Condition = "All" | "New" | "Used" | "Coming";
 
 const BODY_ORDER: Body[] = ["SUV", "Sedan", "Estate", "Coupe", "Convertible", "Hatchback", "Crossover", "Van"];
 const SORTS = ["newest", "year", "km", "hp"] as const;
@@ -37,6 +37,8 @@ export function InventoryBrowser({ items, lang }: { items: Item[]; lang: Lang })
   const [q, setQ] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // "Coming soon" is only offered as a filter while there are such cars
+  const hasComing = items.some(({ car }) => car.coming);
   const bodies = useMemo(
     () => BODY_ORDER.filter((b) => items.some(({ car }) => car.body === b)),
     [items],
@@ -58,6 +60,7 @@ export function InventoryBrowser({ items, lang }: { items: Item[]; lang: Lang })
       if (body !== "All" && car.body !== body) return false;
       if (condition === "New" && car.km !== 0) return false;
       if (condition === "Used" && car.km === 0) return false;
+      if (condition === "Coming" && !car.coming) return false;
       if (needle && !`${car.make} ${car.model} ${car.trim}`.toLowerCase().includes(needle)) return false;
       return true;
     });
@@ -220,9 +223,9 @@ export function InventoryBrowser({ items, lang }: { items: Item[]; lang: Lang })
           <div className="space-y-6 px-gutter pt-4 pb-6 lg:p-8">
             <h2 className="font-display text-xl">{t.filters}</h2>
             <Group title={t.condition}>
-              {(["All", "New", "Used"] as const).map((c) => (
+              {(["All", "New", "Used", ...(hasComing ? (["Coming"] as const) : [])] as const).map((c) => (
                 <Option key={c} active={condition === c} onClick={() => setCondition(c)}>
-                  {c === "New" ? t.newZeroKm : c === "Used" ? t.isUsed : t.all}
+                  {c === "New" ? t.newZeroKm : c === "Used" ? t.isUsed : c === "Coming" ? t.comingSoon : t.all}
                 </Option>
               ))}
             </Group>

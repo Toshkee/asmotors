@@ -36,8 +36,12 @@ export function Featured({ cars, t }: { cars: Car[]; t: SiteTexts }) {
                 style={{ objectPosition: car.featured!.position ?? "center" }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-              <span className="absolute top-3 left-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] uppercase lg:top-4 lg:left-4">
-                {t.featured}
+              <span
+                className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] uppercase lg:top-4 lg:left-4 ${
+                  car.coming ? "bg-white text-ink" : "bg-brand"
+                }`}
+              >
+                {car.coming ? t.comingSoon : t.featured}
               </span>
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 lg:p-6">
                 <div className="min-w-0">
