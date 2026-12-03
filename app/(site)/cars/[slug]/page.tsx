@@ -7,8 +7,9 @@ import { CarActions, CarDetails } from "@/components/CarDetails";
 import { ArrowLeft } from "@/components/icons";
 import { coverOf, titleOf } from "@/lib/cars";
 import { getCar, getCars } from "@/lib/db";
-import { SITE_TEXTS, kmText } from "@/lib/i18n";
+import { SITE_TEXTS } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
+import { carDescription, carJsonLd, jsonLdHtml } from "@/lib/seo";
 import { siteLang } from "@/lib/site-lang";
 
 // Full page for a car, used when someone opens a shared link directly.
@@ -24,10 +25,14 @@ export async function generateMetadata(props: PageProps<"/cars/[slug]">): Promis
   const car = await getCar(slug);
   if (!car) return {};
   const cover = coverOf(car);
+  const title = `${titleOf(car)} ${car.year}`;
   return {
-    title: `${titleOf(car)} ${car.year}`,
-    description: `${titleOf(car)} · ${car.year} · ${kmText(SITE_TEXTS.en, car.km)} · ${car.hp} HP. Available at AS Motors, Tirana.`,
-    openGraph: cover ? { type: "website", siteName: "AS Motors", images: [cover.src] } : undefined,
+    title,
+    description: carDescription(car),
+    alternates: { canonical: `/cars/${car.slug}` },
+    openGraph: cover
+      ? { type: "website", siteName: "AS Motors", url: `/cars/${car.slug}`, images: [{ url: cover.src, alt: title }] }
+      : undefined,
   };
 }
 
@@ -56,6 +61,8 @@ async function CarContent({ params, lang }: { params: PageProps<"/cars/[slug]">[
 
   return (
     <>
+      {/* What Google reads about this car: specs, photos, price, status */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(carJsonLd(car))} />
       <CarDetails car={car} all={all} variant="page" lang={lang} />
       <ActionBar>
         <div className="flex-1">

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | AS Motors Tirana",
   },
   description:
-    "Premium new and used cars in Tirana: Audi, BMW, Mercedes-Benz, Land Rover, Porsche and Volkswagen. Bulevardi Gjergj Fishta 146, next to Hilton Garden Inn.",
+    "Luxury and premium cars for sale in Tirana, Albania. Bulevardi Gjergj Fishta 146, next to Hilton Garden Inn.",
   // The card shown when a link is shared (WhatsApp, Instagram, Facebook...). Car pages use their cover photo.
   openGraph: {
     type: "website",

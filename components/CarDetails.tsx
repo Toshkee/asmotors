@@ -105,8 +105,11 @@ export function CarDetails({
         </div>
 
         <div className={`px-gutter pt-5 lg:px-0 lg:pt-0 ${sheet ? "pb-4 lg:pr-12" : "lg:sticky lg:top-24"}`}>
-          <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">{car.make}</p>
-          <h1 className="mt-2 font-display text-[26px] leading-tight lg:text-[32px]">{car.model}</h1>
+          {/* One heading with the make, so search engines read "Audi RS5 Avant", not just "RS5 Avant" */}
+          <h1>
+            <span className="block text-xs font-semibold tracking-[0.2em] text-brand uppercase">{car.make}</span>
+            <span className="mt-2 block font-display text-[26px] leading-tight lg:text-[32px]">{car.model}</span>
+          </h1>
           <p className="mt-1 text-white/75">{car.trim}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">

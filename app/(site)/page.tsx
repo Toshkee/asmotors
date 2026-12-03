@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BrandTiles } from "@/components/BrandTiles";
 import { Featured } from "@/components/Featured";
@@ -7,8 +8,19 @@ import { byListing } from "@/lib/cars";
 import { getCars } from "@/lib/db";
 import { SITE_TEXTS, type SiteTexts } from "@/lib/i18n";
 import type { Lang } from "@/lib/lang";
+import { dealerJsonLd, homeDescription, jsonLdHtml } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { siteLang } from "@/lib/site-lang";
+
+// The description names the brands in stock now, so it never goes out of date
+export async function generateMetadata(): Promise<Metadata> {
+  const description = homeDescription(await getCars());
+  return {
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { url: "/", description },
+  };
+}
 
 /**
  * The whole app is this one screen: cars grid; details open on top of it.
@@ -20,6 +32,8 @@ export default async function Home() {
   const t = SITE_TEXTS[lang];
   return (
     <div className="mx-auto max-w-7xl px-gutter pb-10 lg:pb-16">
+      {/* What Google reads about the showroom: address, phone, Instagram */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(dealerJsonLd())} />
       <section className="flex items-end justify-between gap-4 pt-5 pb-4 lg:pt-10 lg:pb-6">
         <div>
           <a href={site.maps} className="inline-flex items-center gap-1.5 text-xs font-medium text-mute">
